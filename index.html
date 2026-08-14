@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detection Lab · MC-3009</title>
+<style>
+:root{
+ --azul:#0F6CBD; --azul2:#115EA3; --azul3:#EFF6FC; --azulb:#0078D4;
+ --txt:#242424; --txt2:#616161; --txt3:#8A8886;
+ --bg:#FFFFFF; --bg2:#FAF9F8; --bg3:#F3F2F1; --bd:#E1DFDD; --bd2:#D1D1D1;
+ --alto:#C4314B; --medio:#F7630C; --bajo:#FFB900; --info:#0F6CBD;
+ --ok:#0E700E; --okbg:#F1FAF1; --err:#A4262C; --errbg:#FDF3F4;
+ --nav:#1F1F1F; --mono:'Cascadia Code','Consolas','Roboto Mono',monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg2);color:var(--txt);
+ font-family:'Segoe UI','Segoe UI Web',system-ui,-apple-system,sans-serif;font-size:14px}
+
+/* barra superior */
+.top{background:var(--nav);color:#fff;height:48px;display:flex;align-items:center;
+ padding:0 16px;gap:14px;position:sticky;top:0;z-index:100}
+.top .waffle{font-size:18px;letter-spacing:2px;opacity:.85;cursor:default}
+.top .marca{font-size:15px;font-weight:600}
+.top .curso{margin-left:auto;font-size:12px;opacity:.72}
+.top .avatar{width:30px;height:30px;border-radius:50%;background:var(--azulb);
+ display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+
+/* estructura */
+.app{display:grid;grid-template-columns:238px 1fr;min-height:calc(100vh - 48px)}
+nav{background:var(--bg2);border-right:1px solid var(--bd);padding:12px 0}
+nav .gr{font-size:11px;font-weight:600;color:var(--txt3);padding:14px 18px 5px;letter-spacing:.4px}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 18px;color:var(--txt);
+ text-decoration:none;font-size:13.5px;cursor:pointer;border-left:3px solid transparent}
+nav a:hover{background:var(--bg3)}
+nav a.on{background:var(--azul3);border-left-color:var(--azul);font-weight:600;color:var(--azul2)}
+nav a .ico{width:17px;text-align:center;font-size:13px;opacity:.8}
+main{background:var(--bg);padding:0 0 60px;min-width:0;overflow-x:hidden}
+.cab{padding:20px 30px 0}
+.cab h1{font-size:26px;font-weight:600;margin:0 0 3px}
+.cab p{color:var(--txt2);margin:0 0 14px;font-size:13.5px;max-width:88ch}
+.barra{border-bottom:1px solid var(--bd);padding:0 30px;display:flex;gap:4px}
+.barra button{background:none;border:none;padding:11px 15px;font-family:inherit;font-size:13.5px;
+ color:var(--txt);cursor:pointer;border-bottom:2px solid transparent}
+.barra button:hover{background:var(--bg3)}
+.barra button.on{border-bottom-color:var(--azul);font-weight:600;color:var(--azul2)}
+.cuerpo{padding:20px 30px}
+.vista{display:none}.vista.on{display:block}
+
+/* botones */
+.bt{background:var(--azul);color:#fff;border:none;border-radius:4px;padding:8px 18px;
+ font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.bt:hover{background:var(--azul2)}
+.bt.sec{background:#fff;color:var(--txt);border:1px solid var(--bd2)}
+.bt.sec:hover{background:var(--bg3)}
+.bt:disabled{background:var(--bg3);color:var(--txt3);cursor:not-allowed}
+.acc{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+
+/* editor */
+.edit{border:1px solid var(--bd);border-radius:5px;overflow:hidden}
+.edit .eh{background:var(--bg3);padding:7px 12px;font-size:12px;color:var(--txt2);
+ display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd)}
+.edit .eh .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+textarea{width:100%;border:none;padding:13px 15px;font-family:var(--mono);font-size:13.5px;
+ line-height:1.65;resize:vertical;min-height:150px;outline:none;color:#1a1a1a;tab-size:2}
+textarea:focus{background:#FCFCFC}
+
+/* tarjetas y metricas */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--bd);border-radius:5px;padding:14px 16px;background:#fff}
+.card .lb{font-size:11.5px;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px}
+.card .vl{font-size:29px;font-weight:600;line-height:1.15;margin-top:3px}
+.card .sub{font-size:11.5px;color:var(--txt3)}
+.card.tp .vl{color:var(--ok)} .card.fp .vl{color:var(--alto)}
+.card.fn .vl{color:var(--medio)} .card.vpp .vl{color:var(--azul)}
+.card.destaca{border-color:var(--azul);border-width:2px;background:var(--azul3)}
+
+.bar{height:26px;border-radius:4px;overflow:hidden;display:flex;margin:6px 0 4px;
+ border:1px solid var(--bd);background:var(--bg3)}
+.bar i{display:block;height:100%}
+.bar .t{background:var(--ok)} .bar .f{background:var(--alto)}
+.leg{font-size:12px;color:var(--txt2);display:flex;gap:16px;flex-wrap:wrap}
+.leg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+
+/* tablas */
+.tbl{border:1px solid var(--bd);border-radius:5px;overflow:auto;max-height:420px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+thead th{background:var(--bg3);text-align:left;padding:9px 12px;font-weight:600;
+ position:sticky;top:0;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid #F0EFEE;font-family:var(--mono);font-size:12px;
+ white-space:nowrap;max-width:380px;overflow:hidden;text-overflow:ellipsis}
+tr:hover td{background:var(--azul3)}
+tr.mal td{background:#FDF3F4}
+tr.mal:hover td{background:#FBE9EB}
+.pill{display:inline-block;padding:2px 9px;border-radius:11px;font-size:11px;
+ font-weight:600;font-family:'Segoe UI',sans-serif}
+.pill.m{background:#FDE7E9;color:var(--alto)}
+.pill.b{background:#F0F6EC;color:var(--ok)}
+.pill.alto{background:#FDE7E9;color:var(--alto)}
+.pill.medio{background:#FDF1E7;color:#8A4C00}
+.pill.bajo{background:#FFF8E1;color:#7A5B00}
+.pill.info{background:var(--azul3);color:var(--azul2)}
+
+/* avisos */
+.av{border-radius:4px;padding:12px 16px;margin:14px 0;font-size:13.5px;
+ border-left:4px solid var(--azul);background:var(--azul3)}
+.av.ok{border-left-color:var(--ok);background:var(--okbg)}
+.av.err{border-left-color:var(--err);background:var(--errbg)}
+.av.warn{border-left-color:var(--medio);background:#FFF9F5}
+.av b{display:block;margin-bottom:2px}
+
+/* ciclo de vida */
+.ciclo{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.pso{flex:1;min-width:132px;border:1px solid var(--bd);border-radius:5px;padding:11px 13px;background:#fff}
+.pso .n{font-size:11px;color:var(--txt3);font-weight:600}
+.pso .t{font-size:13px;font-weight:600;margin:2px 0 5px}
+.pso .e{font-size:11.5px;color:var(--txt3)}
+.pso.ok{border-color:var(--ok);background:var(--okbg)}
+.pso.ok .e{color:var(--ok);font-weight:600}
+.pso.no{border-color:var(--medio);background:#FFF9F5}
+.pso.no .e{color:#8A4C00;font-weight:600}
+
+/* esquema */
+.esq{display:grid;grid-template-columns:250px 1fr;gap:20px}
+.tabla-lista div{padding:8px 12px;border:1px solid var(--bd);border-radius:4px;margin-bottom:7px;
+ cursor:pointer;font-size:13px;background:#fff}
+.tabla-lista div:hover{background:var(--azul3)}
+.tabla-lista div.on{background:var(--azul3);border-color:var(--azul);font-weight:600}
+.tabla-lista div span{display:block;font-size:11.5px;color:var(--txt3);font-weight:400}
+.campo{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #F0EFEE;font-size:13px}
+.campo code{font-family:var(--mono);font-size:12.5px;color:var(--azul2);cursor:pointer}
+.campo code:hover{text-decoration:underline}
+.campo span{color:var(--txt3);font-size:12px}
+
+/* misiones */
+.mis{border:1px solid var(--bd);border-radius:5px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.mis.on{border-color:var(--azul);border-width:2px}
+.mis.hecha{border-color:var(--ok);background:var(--okbg)}
+.mis h3{margin:0 0 3px;font-size:15.5px;font-weight:600}
+.mis .tec{font-family:var(--mono);font-size:11.5px;background:var(--bg3);padding:2px 7px;
+ border-radius:3px;color:var(--txt2)}
+.mis p{margin:7px 0;font-size:13px;color:var(--txt2);max-width:80ch}
+.mis .meta{font-size:12.5px;color:var(--txt2);margin-top:7px}
+.mis .meta b{color:var(--txt)}
+
+/* formulario de regla */
+.frm{max-width:640px}
+.frm label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+.frm input,.frm select{width:100%;padding:8px 11px;border:1px solid var(--bd2);border-radius:4px;
+ font-family:inherit;font-size:13.5px}
+.frm input:focus,.frm select:focus{outline:2px solid var(--azul);border-color:var(--azul)}
+pre{background:#1F1F1F;color:#E8E8E8;padding:15px 17px;border-radius:5px;overflow-x:auto;
+ font-family:var(--mono);font-size:12.5px;line-height:1.6}
+.hint{font-size:12px;color:var(--txt3);margin-top:4px}
+
+.alerta{border:1px solid var(--bd);border-left:4px solid var(--medio);border-radius:5px;
+ padding:13px 16px;margin-bottom:10px;background:#fff}
+.alerta.res{opacity:.55}
+.alerta.tp{border-left-color:var(--alto)}
+.alerta h4{margin:0 0 3px;font-size:14.5px;font-weight:600}
+.alerta .met{font-family:var(--mono);font-size:11.5px;color:var(--txt2);margin-bottom:8px}
+.alerta .cmp{font-family:var(--mono);font-size:11.5px;background:var(--bg2);padding:7px 10px;
+ border-radius:4px;margin-bottom:9px;word-break:break-all}
+.alerta .ctl{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.alerta select{padding:5px 8px;border:1px solid var(--bd2);border-radius:4px;font-family:inherit;font-size:12.5px}
+.mini{font-size:12px;padding:5px 12px}
+.frm textarea{width:100%;border:1px solid var(--bd2);border-radius:4px;padding:9px 11px;
+ font-family:inherit;font-size:13.5px;min-height:70px;resize:vertical}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:13.5px}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--azul);flex:none}
+.chk span small{display:block;color:var(--txt3);font-size:12px}
+.et{display:inline-block;padding:3px 10px;border-radius:3px;font-size:11.5px;font-weight:600;
+ background:var(--bg3);color:var(--txt2);margin-right:6px}
+.et.on{background:var(--ok);color:#fff}
+.fases{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.fases div{flex:1;min-width:105px;text-align:center;padding:8px 6px;border-radius:4px;
+ background:var(--bg3);font-size:12px;color:var(--txt2);border:1px solid var(--bd)}
+.fases div.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.fases div.act{background:var(--azul3);border-color:var(--azul);color:var(--azul2);font-weight:600}
+
+.iocb{border:1px solid var(--bd);border-radius:5px;padding:11px 14px;margin:8px 0;background:var(--bg2)}
+.iocv{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.iocv code{font-family:var(--mono);font-size:12.5px;background:#fff;padding:3px 8px;border-radius:3px;
+ border:1px solid var(--bd);word-break:break-all}
+.iocd{font-size:12.5px;color:var(--txt2);line-height:1.55;margin-bottom:8px}
+.iocl{display:flex;gap:7px;flex-wrap:wrap}
+.iocl a{display:inline-block;padding:5px 12px;border:1px solid var(--azul);border-radius:4px;
+ color:var(--azul);text-decoration:none;font-size:12.5px;font-weight:600;background:#fff}
+.iocl a:hover{background:var(--azul);color:#fff}
+.exp{border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
+.exp h5{margin:12px 0 5px;font-size:12.5px;letter-spacing:.5px;color:var(--txt2);text-transform:uppercase}
+.flujo{display:flex;align-items:stretch;gap:0;margin:16px 0;flex-wrap:wrap}
+.fpaso{flex:1;min-width:180px;border:1px solid var(--bd);border-radius:6px;padding:13px 15px;background:#fff}
+.fpaso .fn{font-size:11px;color:var(--txt3);font-weight:600;letter-spacing:.4px}
+.fpaso .ft{font-size:14.5px;font-weight:600;margin:2px 0 6px}
+.fpaso .fd{font-size:12.5px;color:var(--txt2);line-height:1.5}
+.fsep{display:flex;align-items:center;padding:0 9px;color:var(--azul);font-size:19px;font-weight:700}
+.crono{margin-left:auto;display:flex;align-items:center;gap:10px}
+.crono .cn{font-family:var(--mono);font-size:22px;font-weight:700;color:#fff;
+ background:rgba(255,255,255,.14);padding:3px 12px;border-radius:5px}
+.crono.alarma .cn{background:var(--alto);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.45}}
+#lock{display:none;position:fixed;inset:0;background:#0B0B0B;color:#fff;z-index:9999;
+ padding:70px 60px;overflow:auto}
+#lock h1{font-size:60px;color:var(--alto);margin:0 0 10px;letter-spacing:-1px}
+#lock h2{font-size:22px;font-weight:400;color:#C9C9C9;margin:0 0 30px}
+#lock .lb{border-left:4px solid var(--alto);padding:14px 20px;background:#1A1010;margin:12px 0;max-width:900px}
+#lock code{background:#1F1F1F;color:#FFB4A8;border:none}
+#lock .bt{margin-top:24px}
+.asset{border:1px solid var(--bd);border-radius:5px;padding:12px 15px;margin-bottom:9px;background:#fff}
+.asset.limpio{border-color:var(--ok);background:var(--okbg)}
+.asset h4{margin:0 0 3px;font-size:14.5px}
+.asset .am{font-family:var(--mono);font-size:11.5px;color:var(--txt2);margin-bottom:8px}
+.asset .ab{display:flex;gap:6px;flex-wrap:wrap}
+.asset .ab button{font-size:12px;padding:5px 11px;border:1px solid var(--bd2);background:#fff;
+ border-radius:4px;cursor:pointer;font-family:inherit}
+.asset .ab button:hover{background:var(--azul3);border-color:var(--azul)}
+.asset .ab button.hecho{background:var(--ok);color:#fff;border-color:var(--ok)}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav{display:none}.esq{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="top">
+ <span class="waffle">|||</span>
+ <span class="marca">Detection Lab</span>
+ <span class="curso">MC-3009 · Ingeniería de detección · Ambiente de práctica</span>
+ <span class="crono" id="crono" style="display:none"><span style="font-size:12px;opacity:.8">TIEMPO DE RESPUESTA</span><span class="cn" id="cn">20:00</span></span>
+ <span class="avatar">BT</span>
+</div>
+
+<div id="lock"></div>
+<div class="app">
+<nav>
+ <div class="gr">PRÁCTICA</div>
+ <a class="on" onclick="ver('hunt',this)"><span class="ico">&gt;_</span>Búsqueda avanzada</a>
+ <a onclick="ver('mis',this)"><span class="ico">[ ]</span>Misiones</a>
+ <a onclick="ver('con',this)"><span class="ico">&#8646;</span>Conectores de datos</a>
+ <a onclick="ver('esq',this)"><span class="ico">::</span>Esquema de datos</a>
+ <div class="gr">SIMULACRO</div>
+ <a onclick="ver('reglas',this)"><span class="ico">&#9679;</span>Consola de reglas</a>
+ <a onclick="ver('turno',this)"><span class="ico">!</span>Turno en vivo <span id="badge" style="margin-left:auto;background:var(--alto);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;display:none"></span></a>
+ <a onclick="ver('reporte',this)"><span class="ico">=</span>Escalamiento</a>
+ <a onclick="ver('inv',this)"><span class="ico">&#8981;</span>Investigación</a>
+ <a onclick="ver('com',this)"><span class="ico">@</span>Comunicación</a>
+ <a onclick="ver('cierre',this)"><span class="ico">&#10003;</span>Cierre</a>
+ <div class="gr">EVALUACIÓN</div>
+ <a onclick="ver('ciclo',this)"><span class="ico">( )</span>Ciclo de vida</a>
+ <a onclick="ver('crear',this)"><span class="ico">+</span>Crear regla</a>
+ <div class="gr">REFERENCIA</div>
+ <a onclick="ver('ayuda',this)"><span class="ico">?</span>Operadores KQL</a>
+</nav>
+
+<main>
+<div class="cab">
+ <h1 id="tit">Búsqueda avanzada</h1>
+ <p id="des">Escriba una consulta contra la telemetría de Banco Tico. El conjunto contiene 12 días de actividad de la organización y los eventos del incidente que investigaron en el simulacro.</p>
+</div>
+
+<!-- ================= BUSQUEDA ================= -->
+<div class="vista on" id="v-hunt">
+<div class="cuerpo">
+ <div class="edit">
+  <div class="eh"><span class="dot"></span><span id="ehtxt">Consulta sin título</span></div>
+  <textarea id="q" spellcheck="false">DeviceScheduledTaskEvents
+| where ActionType == "ScheduledTaskCreated"
+| where TaskContent contains "\\Temp\\"
+| project Timestamp, DeviceName, AccountName, TaskName, TaskContent</textarea>
+ </div>
+ <div class="acc">
+  <button class="bt" onclick="correr()">Ejecutar consulta</button>
+  <button class="bt sec" onclick="limpiar()">Limpiar</button>
+  <button class="bt sec" onclick="ejemplo()">Consulta de ejemplo</button>
+  <span id="tiempo" style="font-size:12.5px;color:var(--txt2)"></span>
+ </div>
+ <div id="salida"></div>
+</div>
+</div>
+
+<!-- ================= MISIONES ================= -->
+<div class="vista" id="v-mis"><div class="cuerpo" id="lista-mis"></div></div>
+
+<!-- ================= ESQUEMA ================= -->
+<div class="vista" id="v-con"><div class="cuerpo" id="c-con"></div></div>
+<div class="vista" id="v-esq"><div class="cuerpo">
+ <div class="av"><b>Paso 2 del ciclo de vida: verificar la disponibilidad de datos.</b>
+ Antes de escribir una regla hay que confirmar que existe la telemetría que la haría visible. Si no existe, el proyecto no es escribir una regla: es instrumentar.</div>
+ <div class="esq">
+  <div class="tabla-lista" id="tl"></div>
+  <div><h3 style="margin-top:0" id="et"></h3><div id="ec"></div></div>
+ </div>
+</div></div>
+
+<!-- ================= CICLO ================= -->
+<div class="vista" id="v-ciclo"><div class="cuerpo">
+ <p style="color:var(--txt2)">Cada vez que ejecuta una consulta, el laboratorio evalúa en qué punto del ciclo de vida está su regla. Los pasos 6, 8 y 9 no se pueden simular aquí porque ocurren en producción.</p>
+ <div class="ciclo" id="cv"></div>
+ <div id="cv-det"></div>
+</div></div>
+
+<!-- ================= CREAR ================= -->
+<div class="vista" id="v-crear"><div class="cuerpo" id="crear-c"></div></div>
+
+<!-- ================= AYUDA ================= -->
+<div class="vista" id="v-ayuda"><div class="cuerpo">
+<p style="color:var(--txt2)">Este laboratorio interpreta un subconjunto de KQL, el lenguaje de Microsoft Sentinel y Defender XDR. Las comparaciones de texto no distinguen mayúsculas.</p>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Operador</th><th>Ejemplo</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td>where</td><td>| where Country != "CR"</td><td>Filtra filas</td></tr>
+<tr><td>project</td><td>| project Timestamp, DeviceName</td><td>Elige columnas</td></tr>
+<tr><td>take</td><td>| take 20</td><td>Limita resultados</td></tr>
+<tr><td>summarize</td><td>| summarize count() by DeviceName</td><td>Agrupa y cuenta</td></tr>
+<tr><td>order by</td><td>| order by Timestamp</td><td>Ordena</td></tr>
+<tr><td>==  !=</td><td>AccountName == "jsolano.admin"</td><td>Igualdad exacta</td></tr>
+<tr><td>contains</td><td>FolderPath contains "\\Temp\\"</td><td>Subcadena</td></tr>
+<tr><td>!contains</td><td>FileName !contains "setup"</td><td>Excluye subcadena</td></tr>
+<tr><td>startswith  endswith</td><td>AccountName endswith "$"</td><td>Prefijo o sufijo</td></tr>
+<tr><td>has_any</td><td>FolderPath has_any ("temp","roaming")</td><td>Cualquiera de la lista</td></tr>
+<tr><td>in</td><td>Country in ("RU","CN","BR")</td><td>Pertenece al conjunto</td></tr>
+<tr><td>and  or  not()</td><td>A and not(B or C)</td><td>Lógica booleana</td></tr>
+<tr><td>&gt;  &lt;  &gt;=  &lt;=</td><td>FailedAttempts &gt; 5</td><td>Comparación numérica</td></tr>
+</tbody></table></div>
+<div class="av warn" style="margin-top:18px"><b>Lo que este laboratorio no simula.</b>
+Correlación de varios eventos en el tiempo, ventanas deslizantes, modelos estadísticos y detección de ausencia. Son los mecanismos 3, 4 y 5 de la taxonomía vista en clase, y requieren un motor con estado.</div>
+</div></div>
+
+
+<div class="vista" id="v-reglas"><div class="cuerpo" id="c-reglas"></div></div>
+<div class="vista" id="v-turno"><div class="cuerpo" id="c-turno"></div></div>
+<div class="vista" id="v-reporte"><div class="cuerpo" id="c-reporte"></div></div>
+<div class="vista" id="v-inv"><div class="cuerpo" id="c-inv"></div></div>
+<div class="vista" id="v-com"><div class="cuerpo" id="c-com"></div></div>
+<div class="vista" id="v-cierre"><div class="cuerpo" id="c-cierre"></div></div>
+</main>
+</div>
+
+<script>
+/* ============ generador determinista ============ */
+function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rnd(20260812);
+function pick(a){return a[Math.floor(R()*a.length)]}
+function ent(a,b){return Math.floor(R()*(b-a+1))+a}
+function pad(n){return n<10?'0'+n:''+n}
+function fecha(d,h,m){return "2026-08-"+pad(d)+"T"+pad(h)+":"+pad(m)+":"+pad(ent(0,59))}
+
+var EQUIPOS=["BT-WS-MESA07","BT-WS-MESA11","BT-WS-CRED04","BT-WS-CRED09","BT-WS-CAJA02","BT-WS-CAJA15",
+"BT-SRV-FILE02","BT-SRV-APP01","BT-SRV-DC02","BT-SRV-BKP01","BT-SRV-WEB03","BT-WS-RRHH01","BT-WS-AUD05"];
+var CUENTAS=["mrojas","jsolano.admin","cvargas","dmora","lquiros","apereira","svc_backup","svc_sql","BT-WS-MESA07$","BT-SRV-APP01$"];
+var PROC=["chrome.exe","teams.exe","outlook.exe","explorer.exe","svchost.exe","powershell.exe","cmd.exe","excel.exe","msedge.exe","sqlservr.exe","notepad.exe","java.exe"];
+var RUTAS={"chrome.exe":"C:\\Program Files\\Google\\Chrome\\Application\\","teams.exe":"C:\\Program Files\\Teams\\",
+"outlook.exe":"C:\\Program Files\\Microsoft Office\\root\\Office16\\","explorer.exe":"C:\\Windows\\",
+"svchost.exe":"C:\\Windows\\System32\\","powershell.exe":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\",
+"cmd.exe":"C:\\Windows\\System32\\","excel.exe":"C:\\Program Files\\Microsoft Office\\root\\Office16\\",
+"msedge.exe":"C:\\Program Files\\Microsoft\\Edge\\Application\\","sqlservr.exe":"C:\\Program Files\\Microsoft SQL Server\\",
+"notepad.exe":"C:\\Windows\\System32\\","java.exe":"C:\\Program Files\\Java\\jre\\bin\\"};
+var INSTAL=["setup_adobe.exe","chrome_installer.exe","teams_update.exe","zoom_setup.exe","officesetup.exe","dellcmd_update.exe"];
+
+var DB={DeviceProcessEvents:[],DeviceScheduledTaskEvents:[],IdentityLogonEvents:[]};
+
+/* --- procesos benignos --- */
+for(var i=0;i<2600;i++){
+ var f=pick(PROC);
+ DB.DeviceProcessEvents.push({Timestamp:fecha(ent(1,12),ent(6,22),ent(0,59)),DeviceName:pick(EQUIPOS),
+  AccountName:pick(CUENTAS),FileName:f,FolderPath:RUTAS[f]+f,
+  ProcessCommandLine:f+" "+pick(["--type=renderer","/c dir","-ExecutionPolicy Bypass -File C:\\Scripts\\inv.ps1","","--start"]),
+  SHA256:("b"+Math.floor(R()*1e15).toString(16)).padEnd(20,"0"),_mal:false,_tec:""});
+}
+/* instaladores desde Temp: la fuente principal de falsos positivos */
+for(var i=0;i<95;i++){
+ var f=pick(INSTAL);
+ DB.DeviceProcessEvents.push({Timestamp:fecha(ent(1,12),ent(8,18),ent(0,59)),DeviceName:pick(EQUIPOS),
+  AccountName:pick(CUENTAS),FileName:f,FolderPath:"C:\\Users\\"+pick(CUENTAS)+"\\AppData\\Local\\Temp\\"+f,
+  ProcessCommandLine:f+" /silent",SHA256:("c"+Math.floor(R()*1e15).toString(16)).padEnd(20,"0"),_mal:false,_tec:""});
+}
+/* velociraptor legitimo, desplegado por el banco */
+for(var i=0;i<24;i++){
+ DB.DeviceProcessEvents.push({Timestamp:fecha(ent(1,12),ent(7,19),ent(0,59)),DeviceName:pick(EQUIPOS),
+  AccountName:"svc_dfir",FileName:"velociraptor.exe",FolderPath:"C:\\Program Files\\Velociraptor\\velociraptor.exe",
+  ProcessCommandLine:"velociraptor.exe service run",SHA256:"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",_mal:false,_tec:""});
+}
+/* --- procesos maliciosos --- */
+var MALPROC=[
+ {d:3,h:20,m:16,e:"BT-WS-MESA07",c:"jsolano.admin",f:"svchost32.exe",p:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\svchost32.exe",cl:"svchost32.exe -k netsvcs -install",t:"T1036.005"},
+ {d:5,h:8,m:24,e:"BT-WS-MESA11",c:"jsolano.admin",f:"svchost32.exe",p:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\svchost32.exe",cl:"svchost32.exe -k netsvcs",t:"T1036.005"},
+ {d:9,h:1,m:57,e:"BT-SRV-DC02",c:"jsolano.admin",f:"velociraptor.exe",p:"C:\\Users\\jsolano.admin\\AppData\\Roaming\\velociraptor.exe",cl:"velociraptor.exe gui --tunnel 185.220.101.44:8000",t:"T1219"},
+ {d:11,h:22,m:41,e:"BT-SRV-BKP01",c:"jsolano.admin",f:"velociraptor.exe",p:"C:\\Users\\jsolano.admin\\AppData\\Roaming\\velociraptor.exe",cl:"velociraptor.exe gui --tunnel 185.220.101.44:8000",t:"T1219"},
+ {d:11,h:23,m:12,e:"BT-SRV-BKP01",c:"jsolano.admin",f:"7z.exe",p:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\7z.exe",cl:"7z.exe a -p archivo.7z D:\\Expedientes\\*",t:"T1074.001"},
+ {d:12,h:2,m:9,e:"BT-SRV-FILE02",c:"jsolano.admin",f:"svchost32.exe",p:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\svchost32.exe",cl:"svchost32.exe -k netsvcs",t:"T1036.005"}];
+MALPROC.forEach(function(m){DB.DeviceProcessEvents.push({Timestamp:fecha(m.d,m.h,m.m),DeviceName:m.e,
+ AccountName:m.c,FileName:m.f,FolderPath:m.p,ProcessCommandLine:m.cl,SHA256:"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",_mal:true,_tec:m.t})});
+
+/* --- tareas programadas --- */
+var TAREAS=["\\Microsoft\\Windows\\UpdateOrchestrator\\Refresh","\\Adobe Acrobat Update","\\GoogleUpdateTaskMachine",
+"\\Microsoft\\Office\\OfficeTelemetry","\\Dell\\CommandUpdate","\\BancoTico\\RespaldoNocturno","\\BancoTico\\CierreDiario"];
+for(var i=0;i<260;i++){
+ var esTemp=R()<0.16, cta=pick(CUENTAS);
+ DB.DeviceScheduledTaskEvents.push({Timestamp:fecha(ent(1,12),ent(7,20),ent(0,59)),DeviceName:pick(EQUIPOS),
+  AccountName:cta,ActionType:"ScheduledTaskCreated",TaskName:pick(TAREAS),
+  TaskContent:esTemp?("C:\\Users\\"+cta+"\\AppData\\Local\\Temp\\"+pick(INSTAL)):("C:\\Program Files\\"+pick(["Adobe","Google","Dell","Microsoft"])+"\\updater.exe"),
+  _mal:false,_tec:""});
+}
+var MALTAR=[[3,20,14,"BT-WS-MESA07"],[5,8,22,"BT-WS-MESA11"],[7,23,10,"BT-SRV-APP01"],[9,1,55,"BT-SRV-DC02"],
+ [10,14,7,"BT-WS-CRED04"],[11,22,38,"BT-SRV-BKP01"],[12,2,14,"BT-SRV-FILE02"]];
+MALTAR.forEach(function(m){DB.DeviceScheduledTaskEvents.push({Timestamp:fecha(m[0],m[1],m[2]),DeviceName:m[3],
+ AccountName:"jsolano.admin",ActionType:"ScheduledTaskCreated",
+ TaskName:"\\Microsoft\\Windows\\UpdateOrchestrator\\ReportingTask",
+ TaskContent:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\svchost32.exe",_mal:true,_tec:"T1053.005"})});
+
+/* --- autenticaciones --- */
+var CIUD=[["CR","San Jose"],["CR","Heredia"],["CR","Alajuela"],["CR","Cartago"]];
+for(var i=0;i<1750;i++){
+ var c=pick(CIUD);
+ DB.IdentityLogonEvents.push({Timestamp:fecha(ent(1,12),ent(6,21),ent(0,59)),AccountName:pick(CUENTAS),
+  DeviceName:pick(EQUIPOS),IPAddress:"190.15."+ent(1,254)+"."+ent(1,254),Country:c[0],City:c[1],
+  LogonType:pick(["Interactive","Network","RemoteInteractive"]),FailedAttempts:R()<0.08?ent(1,4):0,
+  Application:pick(["Windows","VPN","Correo","Core Bancario"]),_mal:false,_tec:""});
+}
+/* viajes de trabajo legitimos: falsos positivos de la regla de pais */
+[["mrojas","PA","Panama",4],["cvargas","US","Miami",6],["dmora","MX","Mexico",9]].forEach(function(v){
+ DB.IdentityLogonEvents.push({Timestamp:fecha(v[3],ent(9,17),ent(0,59)),AccountName:v[0],DeviceName:pick(EQUIPOS),
+  IPAddress:"200.9."+ent(1,254)+"."+ent(1,254),Country:v[1],City:v[2],LogonType:"Network",FailedAttempts:0,
+  Application:"VPN",_mal:false,_tec:""})});
+/* el compromiso */
+[[3,19,58],[4,3,12],[9,1,40]].forEach(function(m){
+ DB.IdentityLogonEvents.push({Timestamp:fecha(m[0],m[1],m[2]),AccountName:"jsolano.admin",DeviceName:"BT-WS-MESA07",
+  IPAddress:"185.220.101."+ent(10,90),Country:"RU",City:"Desconocida",LogonType:"Network",FailedAttempts:0,
+  Application:"VPN",_mal:true,_tec:"T1078"})});
+
+Object.keys(DB).forEach(function(k){DB[k].sort(function(a,b){return a.Timestamp<b.Timestamp?-1:1})});
+
+var ESQUEMA={
+ DeviceProcessEvents:{d:"Creación de procesos en los 340 equipos administrados",
+  c:[["Timestamp","datetime"],["DeviceName","string"],["AccountName","string"],["FileName","string"],
+     ["FolderPath","string"],["ProcessCommandLine","string"],["SHA256","string"]]},
+ DeviceScheduledTaskEvents:{d:"Creación y modificación de tareas programadas. Evento 4698 de Windows",
+  c:[["Timestamp","datetime"],["DeviceName","string"],["AccountName","string"],["ActionType","string"],
+     ["TaskName","string"],["TaskContent","string"]]},
+ IdentityLogonEvents:{d:"Autenticaciones contra el directorio y las aplicaciones",
+  c:[["Timestamp","datetime"],["AccountName","string"],["DeviceName","string"],["IPAddress","string"],
+     ["Country","string"],["City","string"],["LogonType","string"],["FailedAttempts","int"],["Application","string"]]}
+};
+
+/* ============ interprete KQL ============ */
+function S(v){return String(v===undefined||v===null?"":v).toLowerCase()}
+function OP(o,a,b){a=S(a);b=S(b);
+ if(o=="contains")return a.indexOf(b)>=0;
+ if(o=="startswith")return a.indexOf(b)===0;
+ if(o=="endswith")return a.length>=b.length&&a.slice(-b.length)===b;
+ if(o=="has")return (" "+a.replace(/[\\\/.,:;()\[\]-]/g," ")+" ").indexOf(" "+b+" ")>=0;
+ return false}
+function CMP(o,a,b){
+ var na=parseFloat(a),nb=parseFloat(b);
+ if(!isNaN(na)&&!isNaN(nb)&&typeof b!=="string"){if(o==">")return na>nb;if(o=="<")return na<nb;
+  if(o==">=")return na>=nb;if(o=="<=")return na<=nb;if(o=="==")return na==nb;if(o=="!=")return na!=nb}
+ if(o=="==")return S(a)===S(b); if(o=="!=")return S(a)!==S(b);
+ if(o==">")return na>nb; if(o=="<")return na<nb; if(o==">=")return na>=nb; if(o=="<=")return na<=nb;
+ return false}
+function HASANY(a,l){for(var i=0;i<l.length;i++)if(S(a).indexOf(S(l[i]))>=0)return true;return false}
+function ISIN(a,l){for(var i=0;i<l.length;i++)if(S(a)===S(l[i]))return true;return false}
+function NE(a){return String(a||"").length>0}
+
+function desesc(s){return s.replace(/\\\\/g,'\\').replace(/\\"/g,'"').replace(/\\'/g,"'")
+ .replace(/\\t/g,'\t').replace(/\\n/g,'\n')}
+function traducir(exp){
+ var lits=[],n=0;
+ /* verbatim: @"C:\Users\..." conserva las barras tal cual */
+ exp=exp.replace(/@"([^"]*)"/g,function(m,p){lits.push(p);return '@@'+(n++)+'@@'});
+ exp=exp.replace(/@'([^']*)'/g,function(m,p){lits.push(p);return '@@'+(n++)+'@@'});
+ /* normales: \\ representa una sola barra invertida */
+ exp=exp.replace(/"((?:\\.|[^"\\])*)"/g,function(m,p){lits.push(desesc(p));return '@@'+(n++)+'@@'});
+ exp=exp.replace(/'((?:\\.|[^'\\])*)'/g,function(m,p){lits.push(desesc(p));return '@@'+(n++)+'@@'});
+ exp=exp.replace(/isnotempty\s*\(\s*(\w+)\s*\)/gi,'NE(r.$1)');
+ exp=exp.replace(/isempty\s*\(\s*(\w+)\s*\)/gi,'!NE(r.$1)');
+ exp=exp.replace(/(\w+)\s+!has_any\s*\(([^)]*)\)/gi,'!HASANY(r.$1,[$2])');
+ exp=exp.replace(/(\w+)\s+has_any\s*\(([^)]*)\)/gi,'HASANY(r.$1,[$2])');
+ exp=exp.replace(/(\w+)\s+!in\s*\(([^)]*)\)/gi,'!ISIN(r.$1,[$2])');
+ exp=exp.replace(/(\w+)\s+in\s*\(([^)]*)\)/gi,'ISIN(r.$1,[$2])');
+ exp=exp.replace(/(\w+)\s+!(contains|startswith|endswith|has)\s+(@@\d+@@)/gi,"!OP('$2',r.$1,$3)");
+ exp=exp.replace(/(\w+)\s+(contains|startswith|endswith|has)\s+(@@\d+@@)/gi,"OP('$2',r.$1,$3)");
+ exp=exp.replace(/(\w+)\s*(==|!=|>=|<=|>|<)\s*(@@\d+@@|-?[\d.]+)/g,"CMP('$2',r.$1,$3)");
+ exp=exp.replace(/\bnot\s*\(/gi,'!(');
+ exp=exp.replace(/\band\b/gi,'&&').replace(/\bor\b/gi,'||');
+ exp=exp.replace(/@@(\d+)@@/g,function(m,i){return JSON.stringify(lits[+i])});
+ return exp}
+
+function ejecutar(txt){
+ var partes=txt.split('|').map(function(s){return s.trim()}).filter(function(s){return s.length});
+ if(!partes.length) throw "La consulta está vacía.";
+ var tabla=partes[0].split(/\s+/)[0];
+ if(!(MODO==='d13'?DB13:DB)[tabla]) throw "No existe la tabla '"+tabla+"'. Revise el esquema de datos.";
+ var FUENTE=(MODO==='d13'?DB13:DB);
+ var filas=FUENTE[tabla].slice(), cols=ESQUEMA[tabla].c.map(function(c){return c[0]}), agr=false;
+ for(var i=1;i<partes.length;i++){
+  var p=partes[i], mo;
+  if(/^where\s/i.test(p)){
+   var js=traducir(p.replace(/^where\s+/i,''));
+   var fn;
+   try{fn=new Function('r','OP','CMP','HASANY','ISIN','NE','return ('+js+')')}
+   catch(e){throw "No pude interpretar el filtro: "+p}
+   filas=filas.filter(function(r){try{return fn(r,OP,CMP,HASANY,ISIN,NE)}catch(e){return false}});
+  } else if(/^project\s/i.test(p)){
+   cols=p.replace(/^project\s+/i,'').split(',').map(function(s){return s.trim()});
+  } else if((mo=p.match(/^take\s+(\d+)/i))||(mo=p.match(/^limit\s+(\d+)/i))){
+   filas=filas.slice(0,+mo[1]);
+  } else if((mo=p.match(/^summarize\s+count\(\)\s+by\s+(.+)$/i))){
+   var k=mo[1].trim().split(',')[0].trim(), g={};
+   filas.forEach(function(r){var v=r[k];g[v]=g[v]||{_c:0,_m:0};g[v]._c++;if(r._mal)g[v]._m++});
+   filas=Object.keys(g).map(function(v){var o={};o[k]=v;o.count_=g[v]._c;o._mal=g[v]._m>0;o._tec="";return o})
+    .sort(function(a,b){return b.count_-a.count_});
+   cols=[k,'count_']; agr=true;
+  } else if((mo=p.match(/^order\s+by\s+(\w+)(\s+desc)?/i))){
+   var k2=mo[1], de=!!mo[2];
+   filas.sort(function(a,b){return (a[k2]<b[k2]?-1:1)*(de?-1:1)});
+  } else if(/^count\b/i.test(p)){
+   filas=[{Count:filas.length,_mal:false,_tec:""}]; cols=['Count']; agr=true;
+  } else throw "Operador no soportado en este laboratorio: '"+p.split(/\s/)[0]+"'. Vea la referencia de operadores.";
+ }
+ return {filas:filas,cols:cols,tabla:tabla,agr:agr}}
+
+/* ============ metricas ============ */
+var ULT=null;
+function correr(){
+ var t0=performance.now(), txt=document.getElementById('q').value, out=document.getElementById('salida');
+ try{ var r=ejecutar(txt); }
+ catch(e){ out.innerHTML='<div class="av err"><b>La consulta no se pudo ejecutar</b>'+e+'</div>';
+  document.getElementById('tiempo').textContent=''; ULT=null; pintaCiclo(); return; }
+ var ms=(performance.now()-t0).toFixed(0);
+ document.getElementById('tiempo').textContent=r.filas.length+' resultados · '+ms+' ms';
+ var totMal=DB[r.tabla].filter(function(x){return x._mal}).length;
+ var totBen=DB[r.tabla].length-totMal;
+ var vp=r.filas.filter(function(x){return x._mal}).length;
+ var fp=r.filas.length-vp, fn=totMal-vp;
+ var vpp=(vp+fp)>0?(vp/(vp+fp)*100):0;
+ var dia=(r.filas.length/12).toFixed(1);
+ ULT={q:txt,r:r,vp:vp,fp:fp,fn:fn,vpp:vpp,dia:dia,totMal:totMal,totBen:totBen,agr:r.agr};
+
+ var h='';
+ if(!r.agr){
+  h+='<div class="cards">'
+   +tarj('tp','Verdaderos positivos',vp,'de '+totMal+' eventos del ataque')
+   +tarj('fp','Falsos positivos',fp,'de '+totBen.toLocaleString('es')+' eventos normales')
+   +tarj('fn','No detectados',fn,'se le escaparon')
+   +tarj('vpp','VPP',vpp.toFixed(1)+' %','de las alertas, reales')
+   +tarj('','Alertas por día',dia,'sobre 12 días de datos')
+   +'</div>';
+  var tot=vp+fp;
+  if(tot>0){
+   h+='<div class="bar"><i class="t" style="width:'+(vp/tot*100)+'%"></i><i class="f" style="width:'+(fp/tot*100)+'%"></i></div>'
+    +'<div class="leg"><span><b class="t" style="background:var(--ok)"></b>Reales: '+vp+'</span>'
+    +'<span><b class="f" style="background:var(--alto)"></b>Ruido: '+fp+'</span></div>';
+  }
+  h+=veredicto(vp,fp,fn,vpp,dia);
+ }
+ h+='<div class="tbl"><table><thead><tr><th style="width:70px">Tipo</th>';
+ r.cols.forEach(function(c){h+='<th>'+esc(c)+'</th>'});
+ h+='</tr></thead><tbody>';
+ r.filas.slice(0,300).forEach(function(f){
+  h+='<tr class="'+(f._mal?'mal':'')+'"><td>'+(f._mal?'<span class="pill m">Ataque</span>':'<span class="pill b">Normal</span>')+'</td>';
+  r.cols.forEach(function(c){h+='<td title="'+esc(f[c])+'">'+esc(f[c]===undefined?'':f[c])+'</td>'});
+  h+='</tr>'});
+ h+='</tbody></table></div>';
+ if(r.filas.length>300) h+='<p class="hint">Se muestran las primeras 300 filas de '+r.filas.length+'.</p>';
+ if(r.filas.length===0) h+='<div class="av warn"><b>Cero resultados.</b> Su regla no dispara con nada. Antes de cambiar la condición, verifique en el esquema que el campo existe y que se llama así.</div>';
+ out.innerHTML=h;
+ pintaCiclo(); evaluarMision();
+}
+function tarj(cl,lb,vl,sub){return '<div class="card '+cl+'"><div class="lb">'+lb+'</div><div class="vl">'+vl+'</div><div class="sub">'+sub+'</div></div>'}
+function esc(s){return String(s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function veredicto(vp,fp,fn,vpp,dia){
+ if(vp===0&&fp===0) return '<div class="av warn"><b>La regla no dispara con nada.</b> No es una detección: es una consulta vacía.</div>';
+ if(vp===0) return '<div class="av err"><b>Falso negativo total.</b> Su regla genera '+fp+' alertas y ninguna es real. Está detectando actividad normal.</div>';
+ if(vpp<5) return '<div class="av err"><b>Aritmética de la tasa base en acción.</b> De cada 100 alertas que abre el analista, '+vpp.toFixed(0)+' son reales. Agregue una condición más para bajar el denominador: no mejora la regla, reduce la población sobre la que se equivoca.</div>';
+ if(vpp<40) return '<div class="av warn"><b>Todavía ruidosa.</b> VPP de '+vpp.toFixed(1)+' por ciento y '+dia+' alertas al día. Busque qué tienen en común los falsos positivos y excluya eso, sin desactivar la regla.</div>';
+ if(fn>0) return '<div class="av"><b>Precisa pero incompleta.</b> VPP de '+vpp.toFixed(1)+' por ciento, y se le escapan '+fn+' eventos del ataque. Ese es el intercambio: cada exclusión que agrega puede costarle un verdadero positivo.</div>';
+ return '<div class="av ok"><b>Regla utilizable.</b> VPP de '+vpp.toFixed(1)+' por ciento, '+dia+' alertas al día, y detecta los '+vp+' eventos del ataque. Ya puede pasar al paso 6 del ciclo: despliegue por etapas.</div>';
+}
+
+/* ============ ciclo de vida ============ */
+var PASOS=[
+ {n:1,t:"Hipótesis",e:function(){return ULT?"declarada en la misión":"pendiente"},ok:function(){return !!ULT}},
+ {n:2,t:"Datos disponibles",e:function(){return ULT?"tabla y campos válidos":"sin verificar"},ok:function(){return !!ULT}},
+ {n:3,t:"Escritura",e:function(){return ULT?"la consulta interpreta":"sin escribir"},ok:function(){return !!ULT}},
+ {n:4,t:"Validación",e:function(){return ULT?(ULT.vp>0?ULT.vp+" de "+ULT.totMal+" detectados":"no dispara con el ataque"):"pendiente"},ok:function(){return ULT&&ULT.vp>0}},
+ {n:5,t:"Retrospectiva",e:function(){return ULT?ULT.fp+" falsos en 12 días":"pendiente"},ok:function(){return ULT&&!ULT.agr}},
+ {n:7,t:"Afinación",e:function(){return ULT?"VPP "+ULT.vpp.toFixed(1)+" %":"pendiente"},ok:function(){return ULT&&ULT.vpp>=40}}
+];
+function pintaCiclo(){
+ var h='';
+ PASOS.forEach(function(p){
+  var ok=false; try{ok=p.ok()}catch(e){}
+  h+='<div class="pso '+(ULT?(ok?'ok':'no'):'')+'"><div class="n">PASO '+p.n+'</div><div class="t">'+p.t+'</div><div class="e">'+(ULT?(ok?'Cumple: ':'Falta: ')+p.e():p.e())+'</div></div>'});
+ document.getElementById('cv').innerHTML=h;
+ var d='';
+ if(!ULT) d='<div class="av"><b>Ejecute una consulta</b> en Búsqueda avanzada y vuelva aquí.</div>';
+ else{
+  d='<div class="av"><b>Los pasos 6, 8 y 9 no se pueden simular en un laboratorio.</b> El despliegue por etapas, el monitoreo de salud y el retiro ocurren en producción, sobre meses. El paso 8 es el más importante de los tres: una regla que deja de disparar puede significar que el ataque cesó, o que la fuente de datos murió hace tres semanas.</div>';
+  if(ULT.vp>0&&ULT.vpp<40) d+='<div class="av warn"><b>Está atascado en el paso 7.</b> La regla detecta, pero el ruido la vuelve inoperable. Un analista que recibe '+ULT.dia+' alertas al día con '+ULT.vpp.toFixed(0)+' por ciento de acierto deja de abrirlas en dos semanas.</div>';
+ }
+ document.getElementById('cv-det').innerHTML=d;
+}
+
+/* ============ misiones ============ */
+var MISIONES=[
+ {id:1,t:"Persistencia por tarea programada",tec:"T1053.005",
+  h:"El adversario creó tareas programadas que ejecutan un binario desde un directorio temporal. Escriba la regla que las detecta.",
+  tabla:"DeviceScheduledTaskEvents",vp:6,fp:8,
+  pista:"Empiece por TaskContent y el directorio temporal. Después mire qué tienen en común los falsos positivos: revise el campo TaskName de las filas rojas contra las normales."},
+ {id:2,t:"Autenticación desde ubicación anómala",tec:"T1078",
+  h:"La cuenta comprometida se autenticó desde fuera del país. Detecte esos accesos sin marcar los viajes de trabajo legítimos.",
+  tabla:"IdentityLogonEvents",vp:3,fp:2,
+  pista:"El país no es CR. Pero hay tres viajes legítimos en el conjunto. ¿Qué distingue un viaje de trabajo de un acceso desde infraestructura hostil?"},
+ {id:3,t:"Herramienta de respuesta usada como túnel",tec:"T1219",
+  h:"El adversario desplegó la herramienta forense del propio banco para abrir un túnel. El banco la despliega legítimamente desde Archivos de Programa.",
+  tabla:"DeviceProcessEvents",vp:2,fp:0,
+  pista:"El nombre del binario es el mismo en los dos casos. Lo que cambia es desde dónde se ejecuta y con qué argumentos."},
+ {id:4,t:"Afinación: bajar el ruido sin perder detección",tec:"Paso 7",
+  h:"Tome la regla de la misión 1 y llévela a un VPP mayor al 60 por ciento sin perder ninguno de los 7 eventos del ataque.",
+  tabla:"DeviceScheduledTaskEvents",vp:7,fp:4,
+  pista:"Los instaladores legítimos también escriben en Temp. Lo que no hacen es usar un nombre de tarea que imite una ruta del sistema."}
+];
+var MIS_ACT=1, HECHAS={};
+function pintaMis(){
+ var h='';
+ MISIONES.forEach(function(m){
+  h+='<div class="mis '+(HECHAS[m.id]?'hecha':(MIS_ACT===m.id?'on':''))+'">'
+   +'<h3>Misión '+m.id+'. '+m.t+' <span class="tec">'+m.tec+'</span></h3>'
+   +'<p>'+m.h+'</p>'
+   +'<div class="meta">Tabla: <b>'+m.tabla+'</b> · Meta: al menos <b>'+m.vp+' verdaderos positivos</b> con <b>'+m.fp+' falsos positivos o menos</b></div>'
+   +'<div class="acc"><button class="bt '+(MIS_ACT===m.id?'':'sec')+'" onclick="activarMis('+m.id+')">'+(MIS_ACT===m.id?'Misión activa':'Activar')+'</button>'
+   +'<button class="bt sec" onclick="alert('+JSON.stringify(JSON.stringify(m.pista))+')">Ver pista</button>'
+   +(HECHAS[m.id]?'<span class="pill b" style="padding:5px 12px">Superada</span>':'')+'</div></div>'});
+ document.getElementById('lista-mis').innerHTML=h;
+}
+function activarMis(id){MIS_ACT=id;pintaMis();
+ var m=MISIONES.filter(function(x){return x.id==id})[0];
+ document.getElementById('q').value=m.tabla+"\n| where ";
+ document.getElementById('ehtxt').textContent="Misión "+id+": "+m.t;
+ ver('hunt',document.querySelectorAll('nav a')[0]);
+ document.getElementById('q').focus();
+}
+function evaluarMision(){
+ if(!ULT||ULT.agr) return;
+ var m=MISIONES.filter(function(x){return x.id==MIS_ACT})[0];
+ if(!m||ULT.r.tabla!==m.tabla) return;
+ if(ULT.vp>=m.vp&&ULT.fp<=m.fp){
+  if(!HECHAS[m.id]){HECHAS[m.id]=true;pintaMis()}
+  document.getElementById('salida').insertAdjacentHTML('afterbegin',
+   '<div class="av ok"><b>Misión '+m.id+' superada.</b> '+ULT.vp+' verdaderos positivos con '+ULT.fp+' falsos. Puede documentar la regla en Crear regla, o pasar a la siguiente misión.</div>');
+ }
+}
+
+/* ============ esquema ============ */
+function pintaEsq(sel){
+ var ks=Object.keys(ESQUEMA); sel=sel||ks[0];
+ document.getElementById('tl').innerHTML=ks.map(function(k){
+  var n=DB[k].length, m=DB[k].filter(function(x){return x._mal}).length;
+  return '<div class="'+(k===sel?'on':'')+'" onclick="pintaEsq(\''+k+'\')">'+k+'<span>'+n.toLocaleString('es')+' eventos · '+m+' del ataque</span></div>'}).join('');
+ document.getElementById('et').textContent=sel;
+ document.getElementById('ec').innerHTML='<p style="color:var(--txt2);font-size:13px">'+ESQUEMA[sel].d+'</p>'
+  +ESQUEMA[sel].c.map(function(c){return '<div class="campo"><code onclick="insCampo(\''+c[0]+'\')">'+c[0]+'</code><span>'+c[1]+'</span></div>'}).join('')
+  +'<p class="hint">Haga clic en un campo para insertarlo en la consulta.</p>';
+}
+function insCampo(c){var t=document.getElementById('q');t.value+=(t.value.endsWith('\n')||t.value.endsWith(' ')?'':' ')+c;
+ ver('hunt',document.querySelectorAll('nav a')[0]);t.focus()}
+
+/* ============ crear regla ============ */
+function pintaCrear(){
+ var c=document.getElementById('crear-c');
+ if(!ULT||ULT.agr){c.innerHTML='<div class="av warn"><b>Primero valide una regla.</b> Ejecute una consulta que detecte al menos un evento del ataque y vuelva aquí para documentarla.</div>';return}
+ if(ULT.vp===0){c.innerHTML='<div class="av err"><b>Esta regla no detecta nada del ataque.</b> Corríjala antes de documentarla. Una regla que nunca se validó tiene una probabilidad sorprendentemente alta de no funcionar.</div>';return}
+ c.innerHTML='<div class="frm">'
+  +'<div class="av"><b>Paso final del ciclo de escritura.</b> Los metadatos no son burocracia: son lo que permite que otro analista, a las dos de la madrugada, entienda qué le está diciendo su regla.</div>'
+  +'<label>Nombre de la detección</label><input id="f-t" value="Persistencia por tarea programada desde directorio temporal">'
+  +'<label>Severidad</label><select id="f-s"><option>Alta</option><option selected>Media</option><option>Baja</option><option>Informativa</option></select>'
+  +'<div class="hint">La severidad es cuánto importa si es cierto. No la confunda con la confianza, que es qué tan probable es que lo sea.</div>'
+  +'<label>Categoría</label><select id="f-c"><option>Persistence</option><option>InitialAccess</option><option>CommandAndControl</option><option>Exfiltration</option><option>LateralMovement</option></select>'
+  +'<label>Técnica de MITRE ATT&amp;CK</label><input id="f-m" value="T1053.005">'
+  +'<label>Entidades afectadas</label><input id="f-e" value="DeviceName, AccountName">'
+  +'<div class="hint">Sin mapeo de entidades, cada alerta queda huérfana y el motor no puede agruparlas en un incidente.</div>'
+  +'<label>Acción automática</label><select id="f-a"><option>Ninguna, solo alertar</option><option>Aislar el dispositivo</option><option>Deshabilitar la cuenta</option><option>Poner el archivo en cuarentena</option></select>'
+  +'<label>Falsos positivos conocidos</label><input id="f-fp" value="Instaladores de software que crean tareas desde directorios temporales">'
+  +'<div class="acc"><button class="bt" onclick="generar()">Generar la regla</button></div></div><div id="gen"></div>';
+}
+function generar(){
+ var v=function(i){return (document.getElementById(i)||{}).value||''};
+ var sev={"Alta":"high","Media":"medium","Baja":"low","Informativa":"informational"}[v('f-s')];
+ var sig="title: "+v('f-t')+"\nid: "+uuid()+"\nstatus: experimental\ndescription: Detecta "+v('f-t').toLowerCase()
+  +"\nreferences:\n  - https://attack.mitre.org/techniques/"+v('f-m').replace('.','/')+"/\nauthor: CSIRT Banco Tico"
+  +"\ndate: 2026/08/12\ntags:\n  - attack."+v('f-c').toLowerCase()+"\n  - attack."+v('f-m').toLowerCase()
+  +"\nlogsource:\n  product: windows\ndetection:\n  seleccion:\n    <condiciones de su consulta KQL>\n  condition: seleccion"
+  +"\nfields:\n  - "+v('f-e').split(',').map(function(s){return s.trim()}).join("\n  - ")
+  +"\nfalsepositives:\n  - "+v('f-fp')+"\nlevel: "+sev;
+ document.getElementById('gen').innerHTML=
+  '<h3 style="margin-top:26px">Resumen de la detección</h3>'
+  +'<div class="cards">'+tarj('','Severidad','<span class="pill '+({"Alta":"alto","Media":"medio","Baja":"bajo","Informativa":"info"}[v('f-s')])+'" style="font-size:15px">'+v('f-s')+'</span>','')
+  +tarj('tp','Detecta',ULT.vp,'eventos del ataque')+tarj('fp','Ruido',ULT.fp,'falsos positivos en 12 días')
+  +tarj('vpp','VPP',ULT.vpp.toFixed(1)+' %','')+'</div>'
+  +'<h3>Su consulta, en KQL</h3><pre>'+esc(ULT.q)+'</pre>'
+  +'<h3>La misma regla, en Sigma</h3>'
+  +'<p style="color:var(--txt2);font-size:13px">El formato portable. Se escribe una vez y se traduce a SPL, KQL, EQL o YARA-L: es la póliza de seguro contra el cambio de plataforma.</p>'
+  +'<pre>'+esc(sig)+'</pre>'
+  +'<div class="av ok"><b>Regla documentada.</b> En un despliegue real, el siguiente paso sería el 6 del ciclo: publicarla en modo silencioso durante dos semanas antes de que genere alertas visibles al analista.</div>';
+}
+function uuid(){var s="0123456789abcdef",o="";for(var i=0;i<32;i++){o+=s[Math.floor(Math.random()*16)];if(i==7||i==11||i==15||i==19)o+="-"}return o}
+
+
+/* =================== SIMULACRO: DIA 13 =================== */
+var R13=rnd(20260813);
+function p13(a){return a[Math.floor(R13()*a.length)]}
+function e13(a,b){return Math.floor(R13()*(b-a+1))+a}
+function f13(h,m){return "2026-08-13T"+pad(h)+":"+pad(m)+":"+pad(e13(0,59))}
+var DB13={DeviceProcessEvents:[],DeviceScheduledTaskEvents:[],IdentityLogonEvents:[]};
+
+for(var i=0;i<210;i++){var f=p13(PROC);
+ DB13.DeviceProcessEvents.push({Timestamp:f13(e13(0,5),e13(0,59)),DeviceName:p13(EQUIPOS),AccountName:p13(CUENTAS),
+  FileName:f,FolderPath:RUTAS[f]+f,ProcessCommandLine:f+" "+p13(["--type=renderer","/c dir","","--start"]),
+  SHA256:("b"+Math.floor(R13()*1e15).toString(16)).padEnd(20,"0"),_mal:false,_tec:""})}
+for(var i=0;i<7;i++){var f=p13(INSTAL);
+ DB13.DeviceProcessEvents.push({Timestamp:f13(e13(0,5),e13(0,59)),DeviceName:p13(EQUIPOS),AccountName:p13(CUENTAS),
+  FileName:f,FolderPath:"C:\\Users\\"+p13(CUENTAS)+"\\AppData\\Local\\Temp\\"+f,ProcessCommandLine:f+" /silent",
+  SHA256:("c"+Math.floor(R13()*1e15).toString(16)).padEnd(20,"0"),_mal:false,_tec:""})}
+DB13.DeviceProcessEvents.push({Timestamp:"2026-08-13T01:40:11",DeviceName:"BT-SRV-WEB03",AccountName:"svc_dfir",
+ FileName:"velociraptor.exe",FolderPath:"C:\\Program Files\\Velociraptor\\velociraptor.exe",
+ ProcessCommandLine:"velociraptor.exe service run",SHA256:"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",_mal:false,_tec:""});
+
+var TAR13=["\\Microsoft\\Windows\\UpdateOrchestrator\\Refresh","\\Adobe Acrobat Update","\\GoogleUpdateTaskMachine",
+"\\Microsoft\\Windows\\UpdateOrchestrator\\Scan","\\BancoTico\\CierreDiario","\\Dell\\CommandUpdate"];
+for(var i=0;i<18;i++){var esT=R13()<0.34,c=p13(CUENTAS);
+ DB13.DeviceScheduledTaskEvents.push({Timestamp:f13(e13(0,5),e13(0,59)),DeviceName:p13(EQUIPOS),AccountName:c,
+  ActionType:"ScheduledTaskCreated",TaskName:p13(TAR13),
+  TaskContent:esT?("C:\\Users\\"+c+"\\AppData\\Local\\Temp\\"+p13(INSTAL)):("C:\\Program Files\\"+p13(["Adobe","Google","Dell"])+"\\updater.exe"),
+  _mal:false,_tec:""})}
+/* falsos positivos del turno: instaladores con nombre de tarea del sistema */
+[["BT-WS-CAJA02","mrojas","chrome_installer.exe","\\Microsoft\\Windows\\UpdateOrchestrator\\Refresh",1,22],
+ ["BT-WS-RRHH01","dmora","teams_update.exe","\\Microsoft\\Windows\\UpdateOrchestrator\\Scan",2,48],
+ ["BT-SRV-WEB03","svc_backup","dellcmd_update.exe","\\Microsoft\\Windows\\UpdateOrchestrator\\Refresh",4,9],
+ ["BT-WS-AUD05","cvargas","setup_adobe.exe","\\Microsoft\\Windows\\UpdateOrchestrator\\Scan",5,31]
+].forEach(function(v){DB13.DeviceScheduledTaskEvents.push({Timestamp:f13(v[4],v[5]),DeviceName:v[0],
+ AccountName:v[1],ActionType:"ScheduledTaskCreated",TaskName:v[3],
+ TaskContent:"C:\\Users\\"+v[1]+"\\AppData\\Local\\Temp\\"+v[2],_mal:false,_tec:""})});
+
+/* el acceso previo: visible en el triaje, es el pivote que delata al verdadero positivo */
+DB13.IdentityLogonEvents.push({Timestamp:"2026-08-13T03:05:22",AccountName:"jsolano.admin",
+ DeviceName:"BT-WS-CRED09",IPAddress:"185.220.101.62",Country:"RU",City:"Desconocida",LogonType:"Network",
+ FailedAttempts:0,Application:"VPN",_mal:true,_tec:"T1078",_sinalerta:true});
+
+/* EL UNICO VERDADERO POSITIVO DEL TURNO */
+DB13.DeviceScheduledTaskEvents.push({Timestamp:"2026-08-13T03:12:47",DeviceName:"BT-WS-CRED09",
+ AccountName:"jsolano.admin",ActionType:"ScheduledTaskCreated",
+ TaskName:"\\Microsoft\\Windows\\UpdateOrchestrator\\ReportingTask",
+ TaskContent:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\svchost32.exe",_mal:true,_tec:"T1053.005"});
+
+for(var i=0;i<140;i++){var c=p13(CIUD);
+ DB13.IdentityLogonEvents.push({Timestamp:f13(e13(0,5),e13(0,59)),AccountName:p13(CUENTAS),DeviceName:p13(EQUIPOS),
+  IPAddress:"190.15."+e13(1,254)+"."+e13(1,254),Country:c[0],City:c[1],
+  LogonType:p13(["Interactive","Network"]),FailedAttempts:0,Application:p13(["Windows","VPN","Correo"]),_mal:false,_tec:""})}
+[["lquiros","PA","Panama"],["apereira","US","Houston"]].forEach(function(v){
+ DB13.IdentityLogonEvents.push({Timestamp:f13(e13(0,5),e13(0,59)),AccountName:v[0],DeviceName:p13(EQUIPOS),
+  IPAddress:"200.9."+e13(1,254)+"."+e13(1,254),Country:v[1],City:v[2],LogonType:"Network",FailedAttempts:0,
+  Application:"VPN",_mal:false,_tec:""})});
+
+/* artefactos que la investigacion revela: el equipo que la erradicacion nunca tocó */
+var OCULTO=[
+ {t:"2026-08-09T02:31:08",T:"DeviceProcessEvents",r:{Timestamp:"2026-08-09T02:31:08",DeviceName:"BT-WS-CRED09",
+  AccountName:"jsolano.admin",FileName:"velociraptor.exe",FolderPath:"C:\\Users\\jsolano.admin\\AppData\\Roaming\\velociraptor.exe",
+  ProcessCommandLine:"velociraptor.exe gui --tunnel 185.220.101.44:8000",SHA256:"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",_mal:true,_tec:"T1219"}},
+ {t:"2026-08-13T03:44:19",T:"DeviceProcessEvents",r:{Timestamp:"2026-08-13T03:44:19",DeviceName:"BT-WS-CRED09",
+  AccountName:"jsolano.admin",FileName:"7z.exe",FolderPath:"C:\\Users\\jsolano.admin\\AppData\\Local\\Temp\\7z.exe",
+  ProcessCommandLine:"7z.exe a -p paq.7z \\\\BT-SRV-FILE02\\Expedientes\\*",SHA256:"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",_mal:true,_tec:"T1074.001"}}];
+var REVELADO=false;
+function revelar(){ if(REVELADO)return; REVELADO=true;
+ OCULTO.forEach(function(o){DB13[o.T].push(o.r)});
+ Object.keys(DB13).forEach(function(k){DB13[k].sort(function(a,b){return a.Timestamp<b.Timestamp?-1:1})}) }
+Object.keys(DB13).forEach(function(k){DB13[k].sort(function(a,b){return a.Timestamp<b.Timestamp?-1:1})});
+
+
+/* =================== CATALOGO DE IOC =================== */
+var IOC={
+ "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f":{t:"sha256",real:true,
+  n:"Archivo de prueba EICAR",v:"malicioso",
+  d:"Es el archivo de prueba estándar de la industria. Lo detectan alrededor de 60 motores antivirus. Se usa aquí a propósito para que la consulta a VirusTotal devuelva un resultado verdadero."},
+ "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855":{t:"sha256",real:true,
+  n:"Hash del archivo vacío",v:"conocido benigno",
+  d:"Es el SHA-256 de un archivo de cero bytes, uno de los hashes más consultados del mundo. VirusTotal lo reconoce sin detecciones."},
+ "185.220.101.44":{t:"ip",real:true,n:"Nodo de salida de Tor",v:"anonimización",
+  d:"Pertenece a 185.220.101.0/24, un rango operado por voluntarios de Tor y reportado miles de veces en AbuseIPDB con 100 por ciento de confianza de abuso. Ojo con el matiz: no es infraestructura de malware, es infraestructura de anonimato. Que el tráfico salga de Tor no prueba intención maliciosa, pero sí es indefendible para una conexión saliente de un servidor bancario."},
+ "185.220.101.62":{t:"ip",real:true,n:"Nodo de salida de Tor",v:"anonimización",
+  d:"Mismo rango que el anterior. Verificable en AbuseIPDB, Talos y Scamalytics."},
+ "svchost32.exe":{t:"archivo",real:false,n:"Binario del adversario",v:"sospechoso por nombre",
+  d:"Nombre inventado para el ejercicio. Imita a svchost.exe, un proceso legítimo del sistema. La técnica se llama enmascaramiento, T1036."},
+ "upd-orchestrator.net":{t:"dominio",real:false,n:"Dominio de mando y control",v:"ficticio",
+  d:"Dominio inventado para el ejercicio. Si lo consultan en VirusTotal, no aparecerá. Y eso enseña algo: que un indicador no esté catalogado no significa que sea benigno. Puede ser nuevo."}
+};
+function ioc(v){ if(IOC[v]) return IOC[v];
+ if(/^\d+\.\d+\.\d+\.\d+$/.test(v)) return {t:"ip",real:false,n:"Dirección interna o del ejercicio",v:"sin reputación conocida",
+  d:"Dirección inventada para el ejercicio o del espacio interno del banco. No devuelve resultados en servicios públicos."};
+ if(/^[a-f0-9]{40,}$/i.test(v)) return {t:"sha256",real:false,n:"Hash del ejercicio",v:"sin reputación conocida",
+  d:"Hash inventado. Un indicador ausente en VirusTotal no es un indicador benigno: puede ser nuevo o exclusivo de esta campaña."};
+ if(/\.exe$/i.test(v)){
+  var conocido=/^(chrome_installer|teams_update|zoom_setup|officesetup|dellcmd_update|setup_adobe)\.exe$/i.test(v);
+  return {t:"archivo",real:false,n:conocido?"Instalador de software conocido":"Ejecutable observado",
+   v:conocido?"nombre de instalador legítimo":"sin reputación conocida",
+   d:conocido?"El nombre corresponde a un instalador de uso habitual en el parque del banco. El nombre no es prueba de nada por sí solo, pero encaja con la actividad normal de mantenimiento."
+    :"Un nombre de archivo no es un indicador fuerte: el adversario lo elige. Búsquelo junto con la ruta desde la que se ejecuta y la cuenta que lo lanzó."};
+ }
+ return null}
+function enlaces(v,tipo){
+ var L=[];
+ if(tipo=="ip"){
+  L.push(["VirusTotal","https://www.virustotal.com/gui/ip-address/"+encodeURIComponent(v)]);
+  L.push(["Cisco Talos","https://talosintelligence.com/reputation_center/lookup?search="+encodeURIComponent(v)]);
+  L.push(["Scamalytics","https://scamalytics.com/ip/"+encodeURIComponent(v)]);
+  L.push(["AbuseIPDB","https://www.abuseipdb.com/check/"+encodeURIComponent(v)]);
+ } else if(tipo=="sha256"){
+  L.push(["VirusTotal","https://www.virustotal.com/gui/file/"+encodeURIComponent(v)]);
+  L.push(["Cisco Talos","https://talosintelligence.com/talos_file_reputation"]);
+ } else if(tipo=="archivo"){
+  L.push(["Buscar en VirusTotal","https://www.virustotal.com/gui/search/"+encodeURIComponent(v)]);
+ } else if(tipo=="dominio"){
+  L.push(["VirusTotal","https://www.virustotal.com/gui/domain/"+encodeURIComponent(v)]);
+  L.push(["Cisco Talos","https://talosintelligence.com/reputation_center/lookup?search="+encodeURIComponent(v)]);
+ }
+ return L}
+function panelIOC(v){
+ var m=ioc(v); if(!m) return '';
+ var vd={"malicioso":"alto","anonimización":"medio","sospechoso por nombre":"medio",
+  "conocido benigno":"bajo","ficticio":"bajo","sin reputación conocida":"bajo"}[m.v]||"bajo";
+ var h='<div class="iocb"><div class="iocv"><code>'+esc(v)+'</code>'
+  +'<span class="pill '+(vd=="alto"?"alto":(vd=="medio"?"medio":"info"))+'">'+esc(m.v)+'</span>'
+  +'<span class="et'+(m.real?' on':'')+'">'+(m.real?'verificable en línea':'ficticio del ejercicio')+'</span></div>'
+  +'<div class="iocd"><b>'+esc(m.n)+'.</b> '+esc(m.d)+'</div><div class="iocl">';
+ enlaces(v,m.t).forEach(function(l){h+='<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>'});
+ return h+'</div></div>'}
+function iocsDe(f){
+ var r=[];
+ function add(v){if(v&&r.indexOf(v)<0)r.push(v)}
+ ["SHA256","IPAddress"].forEach(function(k){add(f[k])});
+ ["FileName","TaskContent","FolderPath","ProcessCommandLine"].forEach(function(k){
+  var v=f[k]; if(!v) return;
+  var ip=String(v).match(/\d+\.\d+\.\d+\.\d+/g); if(ip) ip.forEach(add);
+  var dm=String(v).match(/[a-z0-9-]+\.(net|com|org|io)\b/gi); if(dm) dm.forEach(add);
+  var ex=String(v).match(/[^\\\/\s"]+\.exe/gi); if(ex) ex.forEach(function(x){add(x.toLowerCase())});
+ });
+ return r}
+
+/* =================== ESTADO =================== */
+var MODO_INS=false;
+var EST={reglas:[],alertas:[],triaje:{},rep:{},inv:{cont:[],notas:""},com:{},fase:1};
+var MODO='hist';
+
+/* =================== CONSOLA DE REGLAS =================== */
+function campos(kql){var m=kql.match(/\b([A-Z]\w+)\b/g)||[];return m}
+function diagnostico(kql){
+ var d=[],partes=kql.split('|')[0].trim().split(/\s+/)[0];
+ if(!DB[partes]){d.push(["La tabla no existe","El primer renglón debe ser una de las tres tablas del esquema. Escribió: "+partes]);return d}
+ var esq=ESQUEMA[partes].c.map(function(c){return c[0]});
+ var usados=(kql.match(/\b[A-Z]\w{2,}\b/g)||[]).filter(function(x){return x!==partes&&!/^(Timestamp)$/.test(x)});
+ var malos=usados.filter(function(u){return esq.indexOf(u)<0&&["ScheduledTaskCreated","Program","Files","Users","AppData","Local","Temp","Roaming","Microsoft","Windows","UpdateOrchestrator","VPN","CR","RU","PA","US","MX","Network","Interactive"].indexOf(u)<0});
+ if(malos.length) d.push(["Un campo no existe en el esquema","Estos nombres no son columnas de "+partes+": "+malos.join(", ")+". La regla no puede ver lo que el analizador no extrajo."]);
+ return d}
+function pintaReglas(){
+ var h='<div class="av"><b>Actividad 2, punto de partida.</b> Cargue aquí las reglas que los estudiantes escribieron en las misiones. Esas reglas van a ser los sensores del turno: si una regla no dispara, el incidente no se ve.</div>';
+ h+='<div class="frm" style="max-width:820px"><label>Nombre de la regla</label><input id="rn" placeholder="Persistencia por tarea programada">'
+  +'<label>Consulta KQL</label><textarea id="rk" style="font-family:var(--mono);min-height:110px" placeholder="DeviceScheduledTaskEvents&#10;| where ..."></textarea>'
+  +'<div class="acc"><button class="bt" onclick="addRegla()">Cargar la regla</button>'
+  +'<button class="bt sec" onclick="cargarSug()">Cargar las tres de referencia</button></div></div>';
+ h+='<h3 style="margin-top:22px">Reglas en producción para el turno</h3>';
+ if(!EST.reglas.length) h+='<p style="color:var(--txt2)">Ninguna todavía.</p>';
+ EST.reglas.forEach(function(r,i){
+  h+='<div class="alerta '+(r.n13>0?'':'res')+'"><h4>'+esc(r.nom)+'</h4>'
+   +'<div class="cmp">'+esc(r.kql)+'</div>';
+  if(r.err) h+='<div class="av err" style="margin:6px 0"><b>La regla no se pudo interpretar</b>'+esc(r.err)+'</div>';
+  else h+='<div class="met">Histórico: '+r.nh+' coincidencias · Turno de hoy: <b>'+r.n13+'</b> alertas</div>';
+  if(!r.err&&r.n13===0&&r.nh>0){
+   h+='<div class="av"><b>La regla funciona, pero hoy no tiene coincidencias.</b> Detectó '+r.nh+' eventos en el histórico y ninguno en el turno de hoy. Eso no es un fallo: es una regla sana esperando. En producción, sin embargo, una regla que lleva semanas sin disparar exige revisar si la fuente de datos sigue viva. Es el fallo silencioso del paso 8.</div>';
+  }
+  if(!r.err&&r.n13===0&&r.nh===0){
+   h+='<div class="av warn"><b>Esta regla no dispara en el turno. Diagnóstico en cuatro pasos:</b>'
+    +'<ol style="margin:7px 0 0 18px;font-size:13px"><li>¿Está llegando el dato? La tabla '+esc(r.tabla)+' tiene '+(DB13[r.tabla]?DB13[r.tabla].length:0)+' eventos hoy.</li>'
+    +'<li>¿El analizador extrajo el campo?</li><li>¿El campo se llama como dice la regla?</li><li>¿La condición es correcta?</li></ol>';
+   var dg=diagnostico(r.kql);
+   dg.forEach(function(x){h+='<p style="margin:8px 0 0;font-size:13px"><b>'+x[0]+'.</b> '+esc(x[1])+'</p>'});
+   if(!dg.length) h+='<p style="margin:8px 0 0;font-size:13px">Los tres primeros pasos están bien: la tabla existe y los campos también. El problema está en el paso 4, la condición. Revise mayúsculas, barras invertidas y si el valor exacto existe en los datos.</p>';
+   h+='</div>';
+  }
+  h+='<div class="ctl"><button class="bt sec mini" onclick="quitarRegla('+i+')">Quitar</button></div></div>';
+ });
+ if(EST.reglas.filter(function(r){return !r.err}).length)
+  h+='<div class="acc"><span style="font-size:13.5px">Tiempo de respuesta del turno</span>'
+   +'<select id="mins" style="padding:7px 10px;border:1px solid var(--bd2);border-radius:4px;font-family:inherit">'
+   +'<option value="15">15 minutos</option><option value="20" selected>20 minutos</option><option value="25">25 minutos</option></select>'
+   +'<button class="bt" onclick="iniciarTurno()">Iniciar el turno con estas reglas</button>'
+   +'<label class="chk" style="margin-left:14px"><input type="checkbox" '+(MODO_INS?'checked':'')+' onchange="MODO_INS=this.checked;pintaReglas()"><span>Modo instructor</span></label></div>'
+   +(MODO_INS?'<div class="av warn"><b>Modo instructor.</b> La alerta que hay que escalar aparecerá marcada en la cola, y aquí va el dato: es la de las <b>03:12 en BT-WS-CRED09</b>, cuenta <code>jsolano.admin</code>, binario <code>svchost32.exe</code>. Se distingue porque es la única con cuenta administrativa y el único binario que no es un instalador conocido.</div>':'');
+ document.getElementById('c-reglas').innerHTML=h;
+}
+function addRegla(){
+ var nom=(document.getElementById('rn').value||'Regla sin nombre').trim();
+ var kql=(document.getElementById('rk').value||'').trim();
+ if(!kql){alert('Pegue la consulta KQL de la regla.');return}
+ var o={nom:nom,kql:kql,err:null,nh:0,n13:0,tabla:kql.split('|')[0].trim().split(/\s+/)[0],hits:[]};
+ try{MODO='hist';var a=ejecutar(kql);o.nh=a.filas.length}catch(e){o.err=String(e)}
+ if(!o.err){try{MODO='d13';var b=ejecutar(kql);o.n13=b.filas.length;o.hits=b.filas}catch(e){o.err=String(e)}}
+ MODO='hist'; EST.reglas.push(o);
+ document.getElementById('rn').value='';document.getElementById('rk').value='';
+ pintaReglas();
+}
+function quitarRegla(i){EST.reglas.splice(i,1);pintaReglas()}
+function cargarSug(){
+ [["Persistencia por tarea programada","DeviceScheduledTaskEvents\n| where TaskContent contains @\"\\Temp\\\"\n| where TaskName contains \"UpdateOrchestrator\""],
+  ["Autenticación desde el exterior","IdentityLogonEvents\n| where Country != \"CR\""],
+  ["Herramienta forense fuera de ruta","DeviceProcessEvents\n| where FileName == \"velociraptor.exe\" and FolderPath !contains \"Program Files\""]
+ ].forEach(function(r){document.getElementById('rn').value=r[0];document.getElementById('rk').value=r[1];addRegla()});
+}
+function iniciarTurno(){
+ EST.alertas=[];
+ EST.reglas.filter(function(r){return !r.err}).forEach(function(r){
+  r.hits.filter(function(f){return !f._sinalerta}).slice(0,14).forEach(function(f){
+   EST.alertas.push({regla:r.nom,tabla:r.tabla,f:f,mal:!!f._mal,cls:'',pri:'',acc:'',abierta:false})})});
+ EST.alertas.sort(function(a,b){return a.f.Timestamp<b.f.Timestamp?-1:1});
+ initActivos(); REVELADO=false;
+ var mn=+(document.getElementById('mins')||{value:20}).value||20;
+ arrancaTmr(mn);
+ EST.fase=2; ver('turno',document.querySelectorAll('nav a')[4]);
+}
+
+/* =================== TRIAJE L1 =================== */
+function fases(act){
+ var f=[["1","Detección"],["2","Triaje L1"],["3","Escalamiento L2"],["4","Investigación"],["5","Comunicación"],["6","Cierre"]];
+ return '<div class="fases">'+f.map(function(x){
+  return '<div class="'+(EST.fase>+x[0]?'ok':(act==+x[0]?'act':''))+'">'+x[0]+'. '+x[1]+'</div>'}).join('')+'</div>'}
+function pintaTurno(){
+ var h=fases(2);
+ if(!EST.alertas.length){document.getElementById('c-turno').innerHTML=h+'<div class="av warn"><b>El turno no ha empezado.</b> Cargue las reglas en la consola y pulse Iniciar el turno.</div>';return}
+ var pend=EST.alertas.filter(function(a){return !a.acc}).length;
+ var b=document.getElementById('badge'); b.style.display=pend?'inline-block':'none'; b.textContent=pend;
+ h+='<div class="av"><b>Turno de las 06:00. Cola del analista de nivel 1.</b> '
+  +EST.alertas.length+' alertas generadas por las reglas en producción. Abra cada una, revise la telemetría alrededor y la reputación de sus indicadores, y decida si se cierra o se escala.'
+  +(MODO_INS?' <b style="color:var(--alto)">Modo instructor activo: la respuesta correcta está marcada.</b>':'')+'</div>'+'<div class="av warn" style="font-size:13px"><b>Nota de la plataforma.</b> Los eventos de identidad se ingieren por lotes, así que son consultables antes de disparar su regla. Puede haber telemetría relevante que todavía no generó alerta: eso se ve abriendo la investigación de cada alerta, no esperando a que llegue sola.</div>';
+ EST.alertas.forEach(function(a,i){
+  var k=Object.keys(a.f).filter(function(x){return x[0]!=='_'}).slice(0,6);
+  h+='<div class="alerta '+(a.acc?'res ':'')+(a.acc==='esc'&&a.mal?'tp':'')+'">'
+   +'<h4>'+esc(a.regla)+(MODO_INS&&a.mal?' <span class="pill m">VERDADERO POSITIVO</span>':'')+'</h4>'
+   +'<div class="met">'+esc(a.f.Timestamp)+' &middot; '+esc(a.tabla)+' &middot; '+esc(a.f.DeviceName||a.f.AccountName||'')+'</div>'
+   +'<div class="cmp">'+k.map(function(c){return '<b>'+c+'</b>: '+esc(a.f[c])}).join(' &nbsp;&middot;&nbsp; ')+'</div>'
+   +'<div class="ctl"><button class="bt sec mini" onclick="expandir('+i+')">'+(a.abierta?'Ocultar investigación':'Investigar')+'</button>'
+   +'<select onchange="tri('+i+',\'cls\',this.value)"><option value="">Clasificación</option>'
+   +opt(a.cls,["Verdadero positivo","Falso positivo","Benigno positivo"])+'</select>'
+   +'<select onchange="tri('+i+',\'pri\',this.value)"><option value="">Prioridad</option>'+opt(a.pri,["P1","P2","P3","P4"])+'</select>'
+   +'<button class="bt sec mini" onclick="tri('+i+',\'acc\',\'cerrar\')">Cerrar</button>'
+   +'<button class="bt mini" onclick="tri('+i+',\'acc\',\'esc\')">Escalar a L2</button>'
+   +(a.acc?'<span class="et on">'+(a.acc==='esc'?'Escalada':'Cerrada')+'</span>':'')+'</div>';
+  if(a.abierta) h+=investigacion(a);
+  h+='</div>';
+ });
+ var esc_=EST.alertas.filter(function(a){return a.acc==='esc'});
+ if(esc_.length){
+  var buenas=esc_.filter(function(a){return a.mal}).length, malas=esc_.length-buenas;
+  if(buenas&&!malas) h+='<div class="av ok"><b>Triaje correcto.</b> Escaló la única alerta que era un verdadero positivo. Pase al escalamiento.</div>'
+   +'<div class="acc"><button class="bt" onclick="EST.fase=3;ver(\'reporte\',document.querySelectorAll(\'nav a\')[5])">Redactar el reporte de escalamiento</button></div>';
+  else if(!buenas) h+='<div class="av err"><b>Escaló '+malas+' alerta(s) que no lo ameritaban y dejó pasar la real.</b> Ese es el costo de la fatiga de alertas: el analista se acostumbra al ruido y el verdadero positivo se pierde entre falsos. Abra las alertas y compare la reputación de sus indicadores.</div>';
+  else h+='<div class="av warn"><b>Escaló la correcta, pero también '+malas+' que no lo ameritaban.</b> Cada escalamiento innecesario consume tiempo del nivel 2. Discutan qué distinguía a la real.</div>'
+   +'<div class="acc"><button class="bt" onclick="EST.fase=3;ver(\'reporte\',document.querySelectorAll(\'nav a\')[5])">Continuar de todas formas</button></div>';
+ }
+ document.getElementById('c-turno').innerHTML=h;
+}
+function expandir(i){EST.alertas[i].abierta=!EST.alertas[i].abierta;pintaTurno()}
+function relacionados(a){
+ /* telemetria alrededor: mismo equipo o misma cuenta, ventana de una hora */
+ var eq=a.f.DeviceName, ct=a.f.AccountName, ts=a.f.Timestamp, out=[];
+ Object.keys(DB13).forEach(function(tab){
+  DB13[tab].forEach(function(f){
+   if(f===a.f) return;
+   var mismo=(eq&&f.DeviceName===eq)||(ct&&f.AccountName===ct);
+   if(!mismo) return;
+   if(Math.abs(new Date(f.Timestamp)-new Date(ts))>3600000) return;
+   out.push({tab:tab,f:f});
+  })});
+ /* primero lo mas cercano en el tiempo al evento de la alerta, y despues se ordena cronologicamente */
+ var t0=new Date(ts);
+ out.sort(function(x,y){return Math.abs(new Date(x.f.Timestamp)-t0)-Math.abs(new Date(y.f.Timestamp)-t0)});
+ return out.slice(0,12).sort(function(x,y){return x.f.Timestamp<y.f.Timestamp?-1:1})}
+function investigacion(a){
+ var h='<div class="exp">';
+ h+='<h5>Evento completo, tal como llegó</h5><div class="cmp">'
+  +Object.keys(a.f).filter(function(x){return x[0]!=='_'}).map(function(c){return '<b>'+c+'</b>: '+esc(a.f[c])}).join('<br>')+'</div>';
+ var rel=relacionados(a);
+ h+='<h5>Telemetría alrededor: mismo equipo o misma cuenta, una hora antes y después</h5>';
+ if(!rel.length) h+='<p style="font-size:12.5px;color:var(--txt2)">Sin actividad relacionada en la ventana. Una alerta aislada no es prueba de nada por sí sola: puede ser ruido, o puede ser el primer paso de algo.</p>';
+ else{
+  h+='<div class="tbl" style="max-height:340px"><table><thead><tr><th>Tabla</th><th>Hora</th><th>Detalle</th></tr></thead><tbody>';
+  rel.forEach(function(r){
+   var det=r.f.FileName?(r.f.FileName+' desde '+r.f.FolderPath):
+     (r.f.TaskName?(r.f.TaskName+' -> '+r.f.TaskContent):
+     (r.f.IPAddress+' ('+r.f.Country+') '+r.f.Application));
+   h+='<tr class="'+(r.f._mal?'mal':'')+'"><td>'+r.tab.replace('Device','').replace('Identity','')+'</td><td>'+esc(r.f.Timestamp.slice(11))+'</td><td>'+esc(det)+'</td></tr>'});
+  h+='</tbody></table></div>';
+ }
+ var ii=iocsDe(a.f);
+ h+='<h5>Reputación de los indicadores</h5>';
+ if(!ii.length) h+='<p style="font-size:12.5px;color:var(--txt2)">Esta alerta no expone indicadores consultables.</p>';
+ else ii.forEach(function(v){h+=panelIOC(v)});
+ h+='<div class="av" style="margin-top:12px;font-size:12.5px"><b>Antes de decidir, respondan tres cosas.</b> '
+  +'¿La cuenta que ejecutó esto tenía razón de negocio para hacerlo? '
+  +'¿El binario o la dirección tienen reputación conocida, y qué significa exactamente ese veredicto? '
+  +'¿Hay algo más alrededor en el tiempo, o es un evento aislado?</div>';
+ return h+'</div>'}
+function opt(v,l){return l.map(function(x){return '<option '+(v===x?'selected':'')+'>'+x+'</option>'}).join('')}
+function tri(i,c,v){EST.alertas[i][c]=v;pintaTurno()}
+
+/* =================== REPORTE T2 =================== */
+var CAMPOS_REP=[
+ ["id","Identificador del caso","INC-2026-0813-01"],
+ ["det","Fecha y hora de detección","2026-08-13T06:04"],
+ ["rep","Quién reporta y cómo contactarlo","Analista de turno, ext. 4412"],
+ ["obs","Qué se observó, en qué sistema, con qué síntomas","",1],
+ ["ioc","Indicadores y técnicas observadas","",1],
+ ["cat","Categoría según la taxonomía RSIT de ENISA","",2],
+ ["imp","Impacto inicial: sistemas y datos afectados","",1],
+ ["acc","Acciones ya tomadas y a quién se notificó","",1],
+ ["tlp","Etiqueta TLP del reporte","",3]];
+var RSIT=["1 Contenido abusivo","2 Código malicioso","3 Recolección de información","4 Intentos de intrusión",
+ "5 Intrusión","6 Disponibilidad","7 Seguridad del contenido de la información","8 Fraude","9 Vulnerable","10 Otro"];
+function pintaReporte(){
+ var h=fases(3)+'<div class="av"><b>Formulario de reporte de incidentes.</b> Las cinco secciones son las del formulario que vieron en la clase 4. Sin identificador ni hora no hay cronología; sin categoría no se puede enrutar al especialista correcto.</div><div class="frm">';
+ CAMPOS_REP.forEach(function(c){
+  h+='<label>'+c[1]+'</label>';
+  if(c[3]===1) h+='<textarea id="rp-'+c[0]+'">'+esc(EST.rep[c[0]]||'')+'</textarea>';
+  else if(c[3]===2) h+='<select id="rp-'+c[0]+'">'+RSIT.map(function(x){return '<option '+(EST.rep[c[0]]===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>';
+  else if(c[3]===3) h+='<select id="rp-'+c[0]+'">'+["TLP:AMBER+STRICT","TLP:AMBER","TLP:GREEN","TLP:RED","TLP:CLEAR"].map(function(x){return '<option '+(EST.rep[c[0]]===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>';
+  else h+='<input id="rp-'+c[0]+'" value="'+esc(EST.rep[c[0]]||c[2])+'">';
+ });
+ h+='<div class="acc"><button class="bt" onclick="guardarRep()">Enviar al ingeniero del CSIRT</button></div></div>';
+ document.getElementById('c-reporte').innerHTML=h;
+}
+function guardarRep(){
+ CAMPOS_REP.forEach(function(c){var e=document.getElementById('rp-'+c[0]);if(e)EST.rep[c[0]]=e.value});
+ var faltan=CAMPOS_REP.filter(function(c){return !(EST.rep[c[0]]||'').trim()});
+ if(faltan.length){alert('Faltan secciones: '+faltan.map(function(c){return c[1]}).join('; '));return}
+ EST.fase=4; ver('inv',document.querySelectorAll('nav a')[6]);
+}
+
+/* =================== INVESTIGACION CSIRT =================== */
+var CONTEN=[
+ ["Aislar BT-WS-CRED09 de la red","Corta la persistencia y el túnel en el equipo comprometido",1],
+ ["Deshabilitar la cuenta jsolano.admin","Corta el acceso del adversario a todo el dominio",1],
+ ["Rotar credenciales privilegiadas","Cierra el acceso aunque haya otras cuentas tocadas",1],
+ ["Bloquear 185.220.101.44 en el perímetro","Corta el canal de mando y control",1],
+ ["Apagar el servidor de archivos BT-SRV-FILE02","Detiene la originación de crédito. 8 millones por hora",0],
+ ["Reinstalar todos los equipos del banco","Desproporcionado con el alcance conocido",0],
+ ["Esperar al horario laboral para actuar","El adversario lleva cuatro días con acceso",0]];
+function pintaInv(){
+ var h=fases(4)+'<div class="av"><b>Ingeniero del CSIRT.</b> Recibió el reporte escalado. Determine el alcance real antes de erradicar, y después aplique las acciones sobre cada activo. El reloj corre.</div>';
+ h+='<div class="frm" style="max-width:100%"><label>Consulta de investigación sobre el turno de hoy</label>'
+  +'<textarea id="iq" style="font-family:var(--mono);min-height:78px">DeviceProcessEvents\n| where DeviceName == "BT-WS-CRED09"</textarea>'
+  +'<div class="acc"><button class="bt" onclick="invQ()">Ejecutar sobre el día 13</button>'
+  +'<button class="bt sec" onclick="revelarTodo()">Recolección forense profunda</button></div></div><div id="iout"></div>';
+ h+='<h3 style="margin-top:22px">Acciones sobre los activos</h3>'
+  +'<p style="color:var(--txt2);font-size:13.5px">Cada acción se aplica a un activo concreto y queda registrada. Contención detiene, erradicación elimina, recuperación devuelve el servicio. Toda contención es temporal: lo que no se revierte es rediseño.</p>';
+ ACTIVOS.forEach(function(a){
+  var listo=a.req.length&&a.req.every(function(r){return a.hecho.indexOf(r)>=0});
+  h+='<div class="asset'+(listo?' limpio':'')+'"><h4>'+esc(a.n)+(listo?' <span class="pill b">Remediado</span>':'')+'</h4>'
+   +'<div class="am">'+esc(a.d)+'</div><div class="ab">';
+  a.ops.forEach(function(k){
+   h+='<button class="'+(a.hecho.indexOf(k)>=0?'hecho':'')+'" onclick="aplicar(\''+a.id+'\',\''+k+'\')">'
+    +ACC[k].t+' <span style="opacity:.7;font-size:11px">('+ACC[k].c+')</span></button>'});
+  h+='</div></div>';
+ });
+ h+='<div class="frm" style="margin-top:14px"><label>Duración declarada de la contención y quién la autoriza</label>'
+  +'<input id="idur" value="'+esc(EST.inv.dur||'')+'" placeholder="Emergencia, 6 horas. Autoriza el gerente de tecnología"></div>'
+  +'<label class="chk"><input type="checkbox" '+(EST.inv.v1?'checked':'')+' onchange="EST.inv.v1=this.checked"><span>Verificamos la integridad del respaldo <b>antes</b> de restaurar<small>Control RC.RP-03</small></span></label>'
+  +'<label class="chk"><input type="checkbox" '+(EST.inv.v2?'checked':'')+' onchange="EST.inv.v2=this.checked"><span>Verificamos la integridad del sistema restaurado <b>antes</b> de producción<small>Control RC.RP-05. El fracaso más común es restaurar el compromiso junto con los datos</small></span></label>'
+  +'<div class="acc"><button class="bt" onclick="cerrarInv()">Pasar a comunicación</button></div>';
+ document.getElementById('c-inv').innerHTML=h;
+}
+function invQ(){
+ var q=document.getElementById('iq').value;
+ try{MODO='d13';var r=ejecutar(q);MODO='hist'}catch(e){MODO='hist';document.getElementById('iout').innerHTML='<div class="av err">'+esc(String(e))+'</div>';return}
+ var mal=r.filas.filter(function(x){return x._mal}).length;
+ var h='<div class="met" style="margin:10px 0;font-size:13px">'+r.filas.length+' resultados, '+mal+' relacionados con el ataque</div>';
+ h+='<div class="tbl"><table><thead><tr><th>Tipo</th>'+r.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
+ r.filas.slice(0,80).forEach(function(f){h+='<tr class="'+(f._mal?'mal':'')+'"><td>'+(f._mal?'<span class="pill m">Ataque</span>':'<span class="pill b">Normal</span>')+'</td>'
+  +r.cols.map(function(c){return '<td>'+esc(f[c])+'</td>'}).join('')+'</tr>'});
+ document.getElementById('iout').innerHTML=h+'</tbody></table></div>';
+}
+function revelarTodo(){
+ revelar();
+ document.getElementById('iout').innerHTML='<div class="av err"><b>La recolección forense encuentra tres artefactos que ninguna regla había levantado.</b>'
+ +'<ul style="margin:8px 0 0 18px;font-size:13.5px">'
+ +'<li>El 9 de agosto se ejecutó <code>velociraptor.exe</code> desde AppData con un túnel hacia 185.220.101.44. <b>Cuatro días antes del turno de hoy.</b></li>'
+ +'<li>A las 03:05 de hoy hubo una autenticación de la misma cuenta desde Rusia.</li>'
+ +'<li>A las 03:44 se empaquetaron expedientes del servidor de archivos.</li></ul>'
+ +'<p style="margin:9px 0 0"><b>BT-WS-CRED09 no estaba en la lista de los siete equipos que se erradicaron en el incidente anterior.</b> El adversario nunca se fue: la erradicación se hizo sobre un alcance mal estimado.</p></div>'
+ +'<div class="av"><b>Vuelva a correr la consulta</b> para ver los artefactos ahora incorporados a la telemetría.</div>';
+}
+function cerrarInv(){var e=document.getElementById('idur');if(e)EST.inv.dur=e.value;
+ EST.fase=5; ver('com',document.querySelectorAll('nav a')[7])}
+
+
+/* =================== CONECTORES DE DATOS =================== */
+var CONECT=[
+ {src:"340 equipos con Windows",con:"Agente de endpoint",bruto:'4698,S-1-5-21-...,jsolano.admin,\\Microsoft\\Windows\\...\\ReportingTask,C:\\Users\\...\\Temp\\svchost32.exe',
+  par:"Decodificador de eventos de Windows",tab:"DeviceScheduledTaskEvents",
+  camp:["Timestamp","DeviceName","AccountName","ActionType","TaskName","TaskContent"],
+  nota:"El evento 4698 de Windows llega como una línea con campos posicionales. El decodificador la parte y le pone nombre a cada pedazo. Ojo: este evento no se registra por omisión, hay que habilitar la auditoría de tareas programadas."},
+ {src:"Procesos de los mismos equipos",con:"Agente de endpoint",bruto:'ProcessCreate,BT-WS-CRED09,jsolano.admin,C:\\Users\\...\\svchost32.exe,275a0210...',
+  par:"Decodificador de creación de procesos",tab:"DeviceProcessEvents",
+  camp:["Timestamp","DeviceName","AccountName","FileName","FolderPath","ProcessCommandLine","SHA256"],
+  nota:"El hash no viene en el evento original de Windows: lo calcula el agente al ver el archivo. Si el agente no lo calcula, la columna SHA256 existe y viene vacía, y ninguna regla sobre hashes va a funcionar."},
+ {src:"Directorio y aplicaciones",con:"Conector de identidad",bruto:'4624,jsolano.admin,185.220.101.62,3,VPN',
+  par:"Decodificador de autenticación y enriquecimiento geográfico",tab:"IdentityLogonEvents",
+  camp:["Timestamp","AccountName","DeviceName","IPAddress","Country","City","LogonType","FailedAttempts","Application"],
+  nota:"Country y City no existen en el registro original. Los agrega el conector consultando una base de geolocalización. Es un campo derivado, y por eso puede estar mal: una VPN corporativa hace que todos parezcan estar en el mismo país."}];
+function pintaCon(){
+ var h='<div class="av"><b>De dónde sale cada columna que usan en sus reglas.</b> El dato crudo no se puede consultar: primero lo recoge un conector, después un decodificador lo parte en campos con nombre, y solo entonces existe la tabla contra la que ustedes escriben. La regla no puede ver lo que el decodificador no extrajo.</div>';
+ CONECT.forEach(function(c){
+  h+='<div class="alerta" style="border-left-color:var(--azul)"><h4>'+esc(c.tab)+'</h4>'
+   +'<div class="flujo">'
+   +'<div class="fpaso"><div class="fn">1. FUENTE</div><div class="ft">'+esc(c.src)+'</div><div class="fd">Genera el evento</div></div>'
+   +'<div class="fsep">&gt;</div>'
+   +'<div class="fpaso"><div class="fn">2. CONECTOR</div><div class="ft">'+esc(c.con)+'</div><div class="fd">Recoge y transporta</div></div>'
+   +'<div class="fsep">&gt;</div>'
+   +'<div class="fpaso"><div class="fn">3. DECODIFICADOR</div><div class="ft">'+esc(c.par)+'</div><div class="fd">Parte el texto en campos</div></div>'
+   +'<div class="fsep">&gt;</div>'
+   +'<div class="fpaso" style="border-color:var(--azul);background:var(--azul3)"><div class="fn">4. TABLA NORMALIZADA</div><div class="ft">'+esc(c.tab)+'</div><div class="fd">'+c.camp.length+' columnas consultables</div></div>'
+   +'</div>'
+   +'<h5 style="margin:4px 0 5px;font-size:12px;color:var(--txt2)">ASÍ LLEGA EL DATO CRUDO</h5>'
+   +'<div class="cmp">'+esc(c.bruto)+'</div>'
+   +'<h5 style="margin:8px 0 5px;font-size:12px;color:var(--txt2)">ASÍ QUEDA DESPUÉS DEL DECODIFICADOR</h5>'
+   +'<div class="cmp">'+c.camp.map(function(x){return '<b>'+x+'</b>'}).join(' &nbsp;·&nbsp; ')+'</div>'
+   +'<div class="av warn" style="margin:10px 0 0"><b>Lo que hay que saber de esta fuente.</b>'+esc(c.nota)+'</div>'
+   +'</div>';
+ });
+ h+='<div class="av ok"><b>Por eso el paso 2 del ciclo de vida va antes que el 3.</b> Si el conector no recoge la fuente, o el decodificador no extrae el campo, la regla puede estar perfectamente escrita y no disparar nunca. El diagnóstico correcto empieza por preguntar si el dato llega, no por revisar la condición.</div>';
+ document.getElementById('c-con').innerHTML=h;
+}
+
+/* =================== TEMPORIZADOR Y BLOQUEO =================== */
+var TMR={seg:1200,total:1200,t:null,on:false,fin:false};
+function pintaTmr(){
+ var m=Math.floor(TMR.seg/60),s=TMR.seg%60;
+ document.getElementById('cn').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+ document.getElementById('crono').className='crono'+(TMR.seg<=180&&TMR.seg>0?' alarma':'');
+}
+function tick(){
+ if(TMR.seg>0){TMR.seg--;pintaTmr();if(TMR.seg===0)perder()}
+}
+function arrancaTmr(min){
+ TMR.seg=TMR.total=min*60; TMR.fin=false;
+ document.getElementById('crono').style.display='flex';
+ clearInterval(TMR.t); TMR.t=setInterval(tick,1000); TMR.on=true; pintaTmr();
+}
+function pararTmr(){clearInterval(TMR.t);TMR.on=false}
+function perder(){
+ pararTmr(); TMR.fin=true;
+ var falt=ACTIVOS.filter(function(a){return a.req.some(function(r){return a.hecho.indexOf(r)<0})});
+ var h='<h1>SISTEMA COMPROMETIDO</h1><h2>13 de agosto, 06:'+pad(Math.floor(TMR.total/60))+'. El tiempo de respuesta se agotó.</h2>';
+ h+='<div class="lb"><b>Lo que el adversario logró mientras ustedes decidían</b><br>'
+  +'Cifró los expedientes de originación de crédito en <code>BT-SRV-FILE02</code>.<br>'
+  +'Exfiltró el paquete preparado a las 03:44 hacia <code>185.220.101.44</code>.<br>'
+  +'Eliminó los respaldos accesibles desde <code>BT-SRV-BKP01</code>.<br>'
+  +'Conservó el acceso: la cuenta <code>jsolano.admin</code> sigue activa.</div>';
+ if(falt.length){
+  h+='<div class="lb"><b>Lo que quedó sin remediar</b><br>';
+  falt.forEach(function(a){a.req.forEach(function(r){ if(a.hecho.indexOf(r)<0)
+   h+=a.n+': '+ACC[r].t+'<br>'})});
+  h+='</div>';
+ }
+ h+='<div class="lb"><b>La lección, y no es sobre velocidad</b><br>'
+  +'El adversario llevaba dentro desde el 9 de agosto. El turno tuvo '+Math.floor(TMR.total/60)+' minutos porque la detección llegó tarde, no porque el equipo fuera lento. '
+  +'La contención se decide en minutos cuando la detección funcionó en horas. Cuando la detección tarda días, la contención ya no alcanza.</div>';
+ h+='<button class="bt" onclick="cerrarLock()">Revisar lo que faltó</button> '
+  +'<button class="bt sec" onclick="cerrarLock();reiniciarSim()" style="margin-left:8px">Reiniciar el simulacro</button>';
+ var L=document.getElementById('lock'); L.innerHTML=h; L.style.display='block';
+}
+function cerrarLock(){document.getElementById('lock').style.display='none'}
+function ganar(){
+ pararTmr();
+ var m=Math.floor((TMR.total-TMR.seg)/60),s=(TMR.total-TMR.seg)%60;
+ document.getElementById('crono').className='crono';
+ alert('Amenaza contenida en '+m+' minutos con '+s+' segundos.\n\nEl adversario perdió el acceso antes de completar el cifrado. Pasen a comunicación.');
+}
+
+/* =================== ACTIVOS Y REMEDIACION =================== */
+var ACC={
+ aislar:{t:"Aislar de la red",c:"contención"},
+ matar:{t:"Terminar el proceso",c:"contención"},
+ tarea:{t:"Eliminar la tarea programada",c:"erradicación"},
+ cuenta:{t:"Deshabilitar la cuenta",c:"contención"},
+ rotar:{t:"Rotar credenciales privilegiadas",c:"erradicación"},
+ bloquear:{t:"Bloquear la dirección en el perímetro",c:"contención"},
+ restaurar:{t:"Restaurar desde respaldo verificado",c:"recuperación"},
+ revisar:{t:"Verificar integridad antes de producción",c:"recuperación"}};
+var ACTIVOS=[];
+function initActivos(){
+ ACTIVOS=[
+  {id:"cred09",n:"BT-WS-CRED09",d:"Estación de análisis de crédito. Origen de la alerta escalada.",
+   req:["aislar","tarea","matar"],ops:["aislar","matar","tarea","restaurar","revisar"],hecho:[]},
+  {id:"cuenta",n:"Cuenta jsolano.admin",d:"Administrador de la mesa de servicio. Titular de vacaciones desde el 4 de agosto.",
+   req:["cuenta"],ops:["cuenta","rotar"],hecho:[]},
+  {id:"c2",n:"185.220.101.44",d:"Destino del túnel. Nodo de salida de Tor, verificable en AbuseIPDB.",
+   req:["bloquear"],ops:["bloquear"],hecho:[]},
+  {id:"file02",n:"BT-SRV-FILE02",d:"Servidor de expedientes. Destino del empaquetado de las 03:44.",
+   req:[],ops:["aislar","restaurar","revisar"],hecho:[]}];
+}
+initActivos();
+function aplicar(idA,k){
+ var a=ACTIVOS.filter(function(x){return x.id==idA})[0];
+ if(a.hecho.indexOf(k)<0)a.hecho.push(k); else a.hecho.splice(a.hecho.indexOf(k),1);
+ pintaInv();
+ var listo=ACTIVOS.every(function(x){return x.req.every(function(r){return x.hecho.indexOf(r)>=0})});
+ if(listo&&TMR.on&&!TMR.fin){ganar()}
+}
+
+/* =================== COMUNICACION IC =================== */
+var ENTREG=[
+ {k:"sit",t:"Reporte de situación interno",d:"Para el comité de crisis. Cadencia fija aunque no haya novedades.",
+  c:["Dice el estado en una frase","Separa lo confirmado de lo que se está verificando","Dice qué decisión se necesita de la dirección","Fija la hora de la próxima actualización"]},
+ {k:"reg",t:"Notificación al regulador",d:"Banco Tico es una entidad financiera privada. Piense a quién obliga cada régimen.",
+  c:["Identifica el régimen correcto y su plazo","No incluye análisis preliminar sin verificar","Deja registro de fecha, hora, destinatario y contenido"]},
+ {k:"pub",t:"Comunicado público, 80 palabras",d:"El periodista ya preguntó. El silencio no es neutral.",
+  c:["No afirma ausencias que no se verificaron","Promete la próxima actualización con hora","Lo entiende alguien sin formación técnica","No especula sobre autoría"]},
+ {k:"cti",t:"Compartición al CSIRT-CR",d:"Lo que le sirve al siguiente, no a este caso.",
+  c:["Comparte comportamiento, no solo valores","La etiqueta TLP y el nivel de distribución coinciden","Incluye contexto por indicador","No expone a la propia víctima ni a personas"]}];
+function pintaCom(){
+ var h=fases(5)+'<div class="av"><b>Coordinación del incidente.</b> Cuatro audiencias, cuatro textos distintos. Confundirlas es el error clásico: al regulador le sirve el formulario, al cliente saber qué hacer, y al colega el indicador.</div>';
+ ENTREG.forEach(function(e){
+  h+='<div class="alerta"><h4>'+e.t+'</h4><div class="met">'+e.d+'</div>'
+   +'<div class="frm"><textarea id="cm-'+e.k+'" style="min-height:90px" oninput="EST.com[\''+e.k+'\']=this.value">'+esc(EST.com[e.k]||'')+'</textarea></div>'
+   +'<div style="margin-top:8px">'+e.c.map(function(x,j){
+     return '<label class="chk"><input type="checkbox" '+((EST.com[e.k+'_c']||[]).indexOf(j)>=0?'checked':'')+' onchange="marcaC(\''+e.k+'\','+j+',this.checked)"><span>'+x+'</span></label>'}).join('')
+   +'</div></div>';
+ });
+ h+='<div class="acc"><button class="bt" onclick="EST.fase=6;ver(\'cierre\',document.querySelectorAll(\'nav a\')[7])">Cerrar el incidente</button></div>';
+ document.getElementById('c-com').innerHTML=h;
+}
+function marcaC(k,j,v){var a=EST.com[k+'_c']=EST.com[k+'_c']||[],i=a.indexOf(j);if(v&&i<0)a.push(j);if(!v&&i>=0)a.splice(i,1)}
+
+/* =================== CIERRE =================== */
+function pintaCierre(){
+ var esc_=EST.alertas.filter(function(a){return a.acc==='esc'}),
+     ok=esc_.filter(function(a){return a.mal}).length, ruido=esc_.length-ok;
+ var h=fases(6);
+ h+='<div class="cards">'+tarj('tp','Alertas del turno',EST.alertas.length,'generadas por sus reglas')
+  +tarj('','Escaladas',esc_.length,ok+' correcta(s), '+ruido+' de ruido')
+  +tarj('fn','Permanencia',"4 días","desde el 9 de agosto")
+  +tarj('vpp','Detección',(EST.alertas.length?((ok/EST.alertas.length)*100).toFixed(0):0)+' %','de la cola era real')+'</div>';
+ h+='<div class="av err"><b>La lección del incidente.</b> BT-WS-CRED09 nunca estuvo en la lista de los siete equipos erradicados. El adversario tuvo acceso continuo desde el 9 de agosto y volvió a actuar el 13. La erradicación es tan buena como el alcance que la precede.</div>';
+ h+='<div class="av"><b>La pregunta que cierra el ciclo.</b> ¿Qué regla habría detectado esto antes? El túnel del 9 de agosto estuvo en la telemetría cuatro días sin que ninguna regla lo levantara. Vuelva a las misiones y escríbala: eso es el paso 9 del ciclo de vida.</div>';
+ h+='<div class="acc"><button class="bt" onclick="exportar()">Exportar todo lo que produjo la clase</button>'
+  +'<button class="bt sec" onclick="reiniciarSim()">Reiniciar el simulacro</button></div>';
+ document.getElementById('c-cierre').innerHTML=h;
+}
+function exportar(){
+ var L=[]; L.push("SIMULACRO DE INCIDENTE - BANCO TICO - MC-3009");L.push("Generado: "+new Date().toLocaleString('es-CR'));L.push("");
+ L.push("== REGLAS EN PRODUCCION ==");
+ EST.reglas.forEach(function(r){L.push("- "+r.nom+"  ("+r.n13+" alertas)");L.push(r.kql);L.push("")});
+ L.push("== TRIAJE ==");
+ EST.alertas.forEach(function(a){L.push("["+(a.acc||'sin resolver')+"] "+a.regla+" | "+a.f.Timestamp+" | "+(a.cls||'sin clasificar')+" "+(a.pri||'')+(a.mal?"  <-- verdadero positivo":""))});
+ L.push("");L.push("== REPORTE DE ESCALAMIENTO ==");
+ CAMPOS_REP.forEach(function(c){L.push(c[1]+": "+(EST.rep[c[0]]||''))});
+ L.push("");L.push("== CONTENCION Y REMEDIACION ==");
+ EST.inv.cont.forEach(function(i){L.push("- "+CONTEN[i][0])});
+ L.push("Duracion declarada: "+(EST.inv.dur||''));
+ L.push("Verificacion previa del respaldo: "+(EST.inv.v1?"si":"no"));
+ L.push("Verificacion del sistema restaurado: "+(EST.inv.v2?"si":"no"));
+ L.push("");L.push("== COMUNICACION ==");
+ ENTREG.forEach(function(e){L.push("-- "+e.t+" --");L.push(EST.com[e.k]||'(sin redactar)');
+  var m=EST.com[e.k+'_c']||[];L.push("Criterios cumplidos: "+m.length+" de "+e.c.length);L.push("")});
+ var b=new Blob([L.join("\n")],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=u;a.download="simulacro-banco-tico.txt";a.click();URL.revokeObjectURL(u);
+}
+function reiniciarSim(){EST={reglas:[],alertas:[],triaje:{},rep:{},inv:{cont:[],notas:""},com:{},fase:1};
+ REVELADO=false;pintaReglas();ver('reglas',document.querySelectorAll('nav a')[3])}
+
+/* ============ navegacion ============ */
+var TIT={hunt:["Búsqueda avanzada","Escriba una consulta contra la telemetría de Banco Tico. El conjunto contiene 12 días de actividad de la organización y los eventos del incidente que investigaron en el simulacro."],
+ mis:["Misiones","Cuatro objetivos de detección sobre el mismo ataque. Cada uno practica un mecanismo distinto de los que se vieron en clase."],
+ con:["Conectores de datos","De dónde sale el dato crudo, quién lo recoge y cómo se convierte en las columnas contra las que ustedes escriben."],
+ esq:["Esquema de datos","Tres tablas de telemetría. Antes de escribir una regla, verifique que el campo que va a usar existe y se llama como usted cree."],
+ ciclo:["Ciclo de vida de la regla","Dónde está su regla dentro de los nueve pasos, evaluado con los resultados de su última consulta."],
+ crear:["Crear regla de detección","Documente la regla validada con sus metadatos, y obtenga su equivalente portable en Sigma."],
+ reglas:["Consola de reglas","Cargue las reglas que los estudiantes escribieron. Serán los sensores del turno: si una regla no dispara, el incidente no se ve."],
+ turno:["Turno en vivo","Cola de alertas del analista de primer nivel. Clasifique cada una y decida qué se cierra y qué se escala."],
+ reporte:["Reporte de escalamiento","El formulario que el analista de nivel 2 envía al ingeniero del CSIRT. Cinco secciones, las de la clase 4."],
+ inv:["Investigación y contención","Determine el alcance real antes de erradicar, y declare la duración de cada medida de contención."],
+ com:["Comunicación del incidente","Cuatro audiencias distintas, cuatro textos distintos. Cada uno con sus criterios de evaluación."],
+ cierre:["Cierre del incidente","Métricas del turno, la lección del caso, y la exportación de todo lo que produjo la clase."],
+ ayuda:["Operadores KQL soportados","Subconjunto del lenguaje de consulta de Microsoft Sentinel y Defender XDR implementado en este laboratorio."]};
+function ver(id,el){
+ document.querySelectorAll('.vista').forEach(function(v){v.className='vista'});
+ document.getElementById('v-'+id).className='vista on';
+ document.querySelectorAll('nav a').forEach(function(a){a.className=''});
+ if(el)el.className='on';
+ document.getElementById('tit').textContent=TIT[id][0];
+ document.getElementById('des').textContent=TIT[id][1];
+ if(id=='ciclo')pintaCiclo(); if(id=='crear')pintaCrear(); if(id=='esq')pintaEsq();
+ if(id=='con')pintaCon(); if(id=='reglas')pintaReglas(); if(id=='turno')pintaTurno(); if(id=='reporte')pintaReporte();
+ if(id=='inv')pintaInv(); if(id=='com')pintaCom(); if(id=='cierre')pintaCierre();
+ window.scrollTo(0,0);
+}
+function limpiar(){document.getElementById('q').value='';document.getElementById('salida').innerHTML='';document.getElementById('tiempo').textContent=''}
+function ejemplo(){document.getElementById('q').value='IdentityLogonEvents\n| where Country != "CR"\n| project Timestamp, AccountName, IPAddress, Country, City, Application'}
+document.getElementById('q').addEventListener('keydown',function(e){
+ if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();correr()}
+ if(e.key=='Tab'){e.preventDefault();var s=this.selectionStart;this.value=this.value.slice(0,s)+'  '+this.value.slice(this.selectionEnd);this.selectionStart=this.selectionEnd=s+2}
+});
+document.addEventListener('keydown',function(e){
+ if(e.ctrlKey&&e.shiftKey&&(e.key==='i'||e.key==='I')){MODO_INS=!MODO_INS;
+  pintaReglas(); if(document.getElementById('v-turno').className.indexOf('on')>=0)pintaTurno();
+  alert('Modo instructor '+(MODO_INS?'activado':'desactivado'));}});
+pintaMis(); pintaEsq(); pintaCiclo(); pintaReglas(); correr();
+</script>
+</body>
+</html>
